@@ -36,7 +36,7 @@ const About = () => (
       />
 
       <AnimatedSection className="mt-16 grid overflow-hidden rounded-xl border border-border md:grid-cols-[0.9fr_1.1fr]">
-        <div className="group min-h-[28rem] overflow-hidden bg-card">
+        <div className="scroll-view-reveal group min-h-[28rem] overflow-hidden bg-card">
           <img
             src="/images/soham.jpeg"
             alt="Soham Panchal"

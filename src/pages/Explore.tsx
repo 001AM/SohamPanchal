@@ -67,7 +67,7 @@ const Explore = () => (
           {treks.map((trek) => (
             <StaggerItem key={trek.name}>
               <article className="group overflow-hidden rounded-xl border border-border bg-card/35 transition-shadow duration-300 hover:shadow-md">
-                <div className="aspect-[16/10] overflow-hidden">
+                <div className="scroll-view-reveal aspect-[16/10] overflow-hidden">
                   <img
                     src={trek.image}
                     alt={trek.alt}

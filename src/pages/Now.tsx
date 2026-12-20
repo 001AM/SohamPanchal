@@ -159,7 +159,7 @@ const Now = () => (
 
       <AnimatedSection className="mt-24 overflow-hidden rounded-xl border border-border bg-card/40">
         <div className="grid md:grid-cols-[0.9fr_1.1fr]">
-          <div className="group aspect-[4/3] overflow-hidden md:aspect-auto">
+          <div className="scroll-view-reveal group aspect-[4/3] overflow-hidden md:aspect-auto">
             <img
               src="/images/trip_012.jpg"
               alt="Dhauladhar mountains near the Triund trail"
