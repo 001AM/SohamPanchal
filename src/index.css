@@ -6,6 +6,7 @@
 
 @layer base {
   :root {
+    color-scheme: light dark;
     --background: 40 30% 96%;
     --foreground: 30 10% 12%;
 
@@ -47,6 +48,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --background: 30 8% 8%;
     --foreground: 40 15% 90%;
 
@@ -110,12 +112,71 @@
   }
 
   ::selection {
-    background: hsl(16 60% 48% / 0.2);
-    color: hsl(30 10% 8%);
+    background: hsl(16 60% 48% / 0.22);
+    color: hsl(var(--foreground));
   }
 
   :focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+/* Native Scroll-Driven Animations (compositor-thread, progressive enhancement) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes mwg-grow-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scroll-progress-native {
+      transform-origin: 0 50%;
+      animation: mwg-grow-progress auto linear;
+      animation-timeline: scroll(root block);
+    }
+
+    @keyframes mwg-drift-left {
+      from {
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        transform: translate3d(-18%, 0, 0);
+      }
+    }
+
+    .scroll-drift-left {
+      animation: mwg-drift-left auto linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes mwg-reveal-scale {
+      from {
+        opacity: 0.65;
+        transform: scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .scroll-view-reveal {
+      animation: mwg-reveal-scale auto cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 

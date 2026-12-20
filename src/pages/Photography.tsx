@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Camera, Maximize2 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Camera, ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 import PageLayout from "@/components/layout/PageLayout";
 import PageIntro from "@/components/shared/PageIntro";
 import PageCta from "@/components/shared/PageCta";
@@ -52,6 +53,7 @@ const basePhotos = [
 
 const photos = basePhotos.map(([src, alt], index) => ({
   id: index,
+  frame: String(index + 1).padStart(2, "0"),
   src,
   alt,
   category: (index < 13 ? "Mountains" : index < 31 ? "Mumbai" : "People") as PhotoCategory,
@@ -64,6 +66,27 @@ const Photography = () => {
   const [selected, setSelected] = useState<(typeof photos)[number] | null>(null);
   const visiblePhotos = active === "All" ? photos : photos.filter((photo) => photo.category === active);
 
+  const selectedIndex = selected ? visiblePhotos.findIndex((p) => p.id === selected.id) : -1;
+
+  const stepPhoto = useCallback(
+    (delta: number) => {
+      if (selectedIndex < 0 || visiblePhotos.length === 0) return;
+      const nextIndex = (selectedIndex + delta + visiblePhotos.length) % visiblePhotos.length;
+      setSelected(visiblePhotos[nextIndex]);
+    },
+    [selectedIndex, visiblePhotos],
+  );
+
+  useEffect(() => {
+    if (!selected) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") stepPhoto(1);
+      if (e.key === "ArrowLeft") stepPhoto(-1);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selected, stepPhoto]);
+
   return (
     <PageLayout
       title="Photography"
@@ -74,22 +97,37 @@ const Photography = () => {
           kicker="Photography · A visual notebook"
           title={<>Proof that I was paying attention<span className="text-primary">.</span></>}
           lead="I photograph the places that slow me down: mountain light, wet Mumbai streets, faces in motion, and the quiet details between destinations."
-          aside={<span className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs text-muted-foreground"><Camera className="h-3.5 w-3.5 text-primary" />{photos.length} frames</span>}
+          aside={
+            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-4 py-2 text-xs text-muted-foreground">
+              <Camera className="h-3.5 w-3.5 text-primary" />
+              {photos.length} frames
+            </span>
+          }
         />
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-5 border-y border-border py-5">
           <p className="text-sm text-muted-foreground">Browse the visual archive</p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter photographs">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter photographs">
             {filters.map((filter) => {
               const count = filter === "All" ? photos.length : photos.filter((photo) => photo.category === filter).length;
+              const isSelected = active === filter;
               return (
                 <button
                   key={filter}
                   type="button"
                   onClick={() => setActive(filter)}
-                  aria-pressed={active === filter}
-                  className={`rounded-full px-4 py-2 text-xs transition-colors ${active === filter ? "bg-foreground text-background" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}
+                  aria-pressed={isSelected}
+                  className={`relative rounded-full px-4 py-2 text-xs transition-colors ${
+                    isSelected ? "text-background" : "text-muted-foreground hover:text-foreground"
+                  }`}
                 >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="photo-filter-pill"
+                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                      className="absolute inset-0 -z-10 rounded-full bg-foreground"
+                    />
+                  )}
                   {filter} <span className="ml-1 opacity-60">{count}</span>
                 </button>
               );
@@ -97,19 +135,27 @@ const Photography = () => {
           </div>
         </div>
 
-        <div className="mt-10 columns-2 gap-3 space-y-3 md:columns-3">
+        <div className="mt-10 columns-2 gap-3.5 space-y-3.5 md:columns-3">
           {visiblePhotos.map((photo) => (
             <button
               key={photo.id}
               type="button"
               onClick={() => setSelected(photo)}
-              className="group relative block w-full break-inside-avoid overflow-hidden rounded-lg bg-card text-left"
+              className="group relative block w-full break-inside-avoid overflow-hidden rounded-xl border border-border/50 bg-card text-left shadow-sm transition-shadow duration-300 hover:shadow-md"
               aria-label={`Open photograph: ${photo.alt}`}
             >
-              <img src={photo.src} alt={photo.alt} loading="lazy" className="h-auto w-full transition duration-500 group-hover:scale-[1.025]" />
-              <span className="absolute inset-x-0 bottom-0 flex translate-y-full items-end justify-between gap-3 bg-gradient-to-t from-black/75 to-transparent px-4 pb-4 pt-12 text-left transition-transform group-hover:translate-y-0 group-focus-visible:translate-y-0">
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                loading="lazy"
+                className="h-auto w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              />
+              <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-0.5 font-mono text-[10px] tracking-wider text-white/90 opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100">
+                #{photo.frame} · {photo.category}
+              </span>
+              <span className="absolute inset-x-0 bottom-0 flex translate-y-2 items-end justify-between gap-3 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 pb-4 pt-14 text-left opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
                 <span className="text-xs leading-relaxed text-white">{photo.alt}</span>
-                <Maximize2 className="h-3.5 w-3.5 shrink-0 text-white/75" />
+                <Maximize2 className="h-3.5 w-3.5 shrink-0 text-white/80" />
               </span>
             </button>
           ))}
@@ -125,11 +171,58 @@ const Photography = () => {
       </section>
 
       <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-h-[92vh] w-[94vw] max-w-6xl border-white/10 bg-black p-2 text-white sm:rounded-lg">
+        <DialogContent className="max-h-[94vh] w-[95vw] max-w-6xl border-white/10 bg-zinc-950/95 p-3 text-white backdrop-blur-xl sm:rounded-xl sm:p-4">
           <DialogTitle className="sr-only">{selected?.alt ?? "Selected photograph"}</DialogTitle>
-          <DialogDescription className="sr-only">Expanded view of a photograph from Soham Panchal's visual notebook.</DialogDescription>
-          {selected ? <img src={selected.src} alt={selected.alt} className="max-h-[86vh] w-full object-contain" /> : null}
-          {selected ? <p className="px-3 pb-2 text-xs text-white/65">{selected.alt} · {selected.category}</p> : null}
+          <DialogDescription className="sr-only">
+            Expanded view of a photograph from Soham Panchal's visual notebook. Use arrow keys to navigate.
+          </DialogDescription>
+          {selected ? (
+            <div className="relative flex flex-col gap-3">
+              <div className="relative flex items-center justify-center overflow-hidden rounded-lg bg-black/50">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={selected.id}
+                    src={selected.src}
+                    alt={selected.alt}
+                    initial={{ opacity: 0, scale: 0.985 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.985 }}
+                    transition={{ duration: 0.2 }}
+                    className="max-h-[80vh] w-full object-contain"
+                  />
+                </AnimatePresence>
+
+                <button
+                  type="button"
+                  onClick={() => stepPhoto(-1)}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-black/55 p-2.5 text-white/85 backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white"
+                  aria-label="Previous photograph"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepPhoto(1)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-black/55 p-2.5 text-white/85 backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white"
+                  aria-label="Next photograph"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-white/75">
+                <div className="flex items-center gap-2.5">
+                  <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white/90">
+                    {selected.category}
+                  </span>
+                  <span className="text-sm text-white/90">{selected.alt}</span>
+                </div>
+                <span className="font-mono text-[11px] text-white/55">
+                  {String(selectedIndex + 1).padStart(2, "0")} / {String(visiblePhotos.length).padStart(2, "0")}
+                </span>
+              </div>
+            </div>
+          ) : null}
         </DialogContent>
       </Dialog>
     </PageLayout>

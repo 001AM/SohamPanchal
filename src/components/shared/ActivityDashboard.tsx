@@ -121,19 +121,19 @@ const ActivityDashboard = () => {
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: index * 0.04 }}
+              transition={{ delay: index * 0.04, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             >
               {platform.url ? (
                 <a
                   href={platform.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group block min-h-52 rounded-lg border border-border bg-card/40 p-5 transition-colors hover:bg-accent/60"
+                  className="group block min-h-52 rounded-xl border border-border bg-card/40 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-foreground/20 hover:bg-accent/50 hover:shadow-sm"
                 >
                   {card}
                 </a>
               ) : (
-                <div className="min-h-52 rounded-lg border border-dashed border-border bg-card/20 p-5">{card}</div>
+                <div className="min-h-52 rounded-xl border border-dashed border-border bg-card/20 p-5">{card}</div>
               )}
             </motion.div>
           );

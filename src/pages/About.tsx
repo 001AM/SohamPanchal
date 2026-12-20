@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Camera, CarFront, Code2, Compass, Swords } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Camera, CarFront, Code2, Compass, Swords } from "lucide-react";
 import PageLayout from "@/components/layout/PageLayout";
 import PageIntro from "@/components/shared/PageIntro";
 import PageCta from "@/components/shared/PageCta";
+import AnimatedSection, { StaggerGroup, StaggerItem } from "@/components/shared/AnimatedSection";
+import SpotlightCard from "@/components/shared/SpotlightCard";
 
 const practices = [
   { icon: Code2, title: "Engineering", text: "Production software, AI infrastructure, financial data systems, and developer tools.", href: "/projects" },
@@ -30,12 +32,16 @@ const About = () => (
         kicker="About · The whole person"
         title={<>Curiosity is the common thread<span className="text-primary">.</span></>}
         lead="I am Soham Panchal, a builder from Mumbai. Engineering is a deep part of my practice, but the larger story includes writing, photography, mountains, chess, cars, and whatever I am learning next."
-        aside={<span className="inline-flex rounded-full border border-border px-4 py-2 text-xs text-muted-foreground">Mumbai, India</span>}
+        aside={<span className="inline-flex rounded-full border border-border bg-card/50 px-4 py-2 text-xs text-muted-foreground">Mumbai, India</span>}
       />
 
-      <div className="mt-16 grid overflow-hidden rounded-lg border border-border md:grid-cols-[0.9fr_1.1fr]">
-        <div className="min-h-[28rem] overflow-hidden bg-card">
-          <img src="/images/soham.jpeg" alt="Soham Panchal" className="h-full w-full object-cover" />
+      <AnimatedSection className="mt-16 grid overflow-hidden rounded-xl border border-border md:grid-cols-[0.9fr_1.1fr]">
+        <div className="group min-h-[28rem] overflow-hidden bg-card">
+          <img
+            src="/images/soham.jpeg"
+            alt="Soham Panchal"
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          />
         </div>
         <div className="flex flex-col justify-center bg-card/35 p-7 sm:p-10 md:p-12">
           <p className="page-kicker">In my own words</p>
@@ -50,14 +56,14 @@ const About = () => (
               Football is still an open door. I would like to follow it, but I have not yet found the club, player, or story that gives me a reason to care. I like being honest about interests that are still waiting to begin.
             </p>
           </div>
-          <Link to="/now" className="group mt-8 inline-flex items-center gap-2 text-sm text-primary hover:underline">
+          <Link to="/now" className="group mt-8 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
             See what has my attention now
             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
-      </div>
+      </AnimatedSection>
 
-      <section className="mt-20 grid gap-10 border-y border-border py-14 md:grid-cols-[0.58fr_1.42fr] md:items-start">
+      <AnimatedSection className="mt-20 grid gap-10 border-y border-border py-14 md:grid-cols-[0.58fr_1.42fr] md:items-start">
         <div>
           <p className="page-kicker">A sports memory</p>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Mumbai · 2011 Cricket World Cup final</p>
@@ -70,7 +76,7 @@ const About = () => (
             That moment is still one of my clearest memories of caring about sport. I kept following cricket closely until around 2018 or 2019, then gradually stopped watching. The memory stayed even after the habit disappeared. It is probably why I understand that a sport becomes meaningful through a story, not just its rules. Football has not given me that story yet. Formula 1 has, especially through cars, engineering, competition, and Ferrari’s legacy.
           </p>
         </div>
-      </section>
+      </AnimatedSection>
 
       <section className="mt-24">
         <div className="grid gap-8 md:grid-cols-[0.7fr_1.3fr]">
@@ -83,50 +89,66 @@ const About = () => (
           </p>
         </div>
 
-        <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+        <StaggerGroup className="mt-10 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
           {practices.map((practice) => {
             const Icon = practice.icon;
             const content = (
-              <>
-                <Icon className="h-5 w-5 text-primary" />
+              <SpotlightCard className="flex min-h-64 flex-col bg-background p-7 transition-colors hover:bg-accent/40">
+                <div className="flex items-center justify-between">
+                  <Icon className="h-5 w-5 text-primary" />
+                  {practice.external ? (
+                    <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground opacity-60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  ) : null}
+                </div>
                 <h3 className="mt-8 font-display text-2xl font-semibold text-foreground">{practice.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{practice.text}</p>
-                {practice.href ? <span className="mt-auto pt-7 text-xs text-primary">Explore this thread</span> : null}
-              </>
+                {practice.href ? (
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-7 text-xs font-medium text-primary">
+                    Explore this thread
+                    <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
+                  </span>
+                ) : null}
+              </SpotlightCard>
             );
 
-            return practice.href ? (
-              practice.external ? (
-                <a key={practice.title} href={practice.href} target="_blank" rel="noopener noreferrer" className="flex min-h-64 flex-col bg-background p-7 transition-colors hover:bg-accent/50">
-                  {content}
-                </a>
-              ) : (
-                <Link key={practice.title} to={practice.href} className="flex min-h-64 flex-col bg-background p-7 transition-colors hover:bg-accent/50">
-                  {content}
-                </Link>
-              )
-            ) : (
-              <article key={practice.title} className="flex min-h-64 flex-col bg-background p-7">{content}</article>
+            return (
+              <StaggerItem key={practice.title} className="bg-background">
+                {practice.href ? (
+                  practice.external ? (
+                    <a href={practice.href} target="_blank" rel="noopener noreferrer" className="group block h-full">
+                      {content}
+                    </a>
+                  ) : (
+                    <Link to={practice.href} className="group block h-full">
+                      {content}
+                    </Link>
+                  )
+                ) : (
+                  <article className="h-full">{content}</article>
+                )}
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerGroup>
       </section>
 
-      <section className="mt-24 grid gap-12 border-t border-border pt-16 md:grid-cols-[0.72fr_1.28fr]">
+      <AnimatedSection className="mt-24 grid gap-12 border-t border-border pt-16 md:grid-cols-[0.72fr_1.28fr]">
         <div>
           <p className="page-kicker">Working principles</p>
           <h2 className="mt-3 font-display text-3xl font-semibold text-foreground">How I try to move through the work.</h2>
         </div>
-        <div className="border-t border-border">
+        <StaggerGroup className="border-t border-border">
           {principles.map(([number, title, text]) => (
-            <div key={number} className="grid gap-4 border-b border-border py-6 sm:grid-cols-[2rem_10rem_1fr]">
-              <span className="font-mono text-xs text-primary">{number}</span>
-              <h3 className="text-sm font-medium text-foreground">{title}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">{text}</p>
-            </div>
+            <StaggerItem key={number}>
+              <div className="grid gap-4 border-b border-border py-6 sm:grid-cols-[2rem_10rem_1fr]">
+                <span className="font-mono text-xs text-primary">{number}</span>
+                <h3 className="text-sm font-medium text-foreground">{title}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">{text}</p>
+              </div>
+            </StaggerItem>
           ))}
-        </div>
-      </section>
+        </StaggerGroup>
+      </AnimatedSection>
 
       <PageCta
         eyebrow="Continue exploring"
