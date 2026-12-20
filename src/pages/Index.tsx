@@ -236,10 +236,10 @@ const Index = () => {
                         <motion.span
                           layoutId="hero-lens-pill"
                           transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                          className="absolute inset-0 -z-10 rounded-full bg-foreground"
+                          className="absolute inset-0 z-0 rounded-full bg-foreground"
                         />
                       )}
-                      {lens.label}
+                      <span className="relative z-10">{lens.label}</span>
                     </button>
                   );
                 })}
@@ -470,10 +470,10 @@ const Index = () => {
                       <motion.span
                         layoutId="notebook-hover-bg"
                         transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                        className="absolute inset-0 -z-10 rounded-lg bg-accent/55"
+                        className="absolute inset-0 z-0 rounded-lg bg-accent/55"
                       />
                     )}
-                    <div>
+                    <div className="relative z-10">
                       <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
                         {post.category} · {post.date}
                       </p>
@@ -482,7 +482,7 @@ const Index = () => {
                       </h3>
                       <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{post.excerpt}</p>
                     </div>
-                    <div className="flex items-center gap-2 self-start pt-1 text-xs text-muted-foreground">
+                    <div className="relative z-10 flex items-center gap-2 self-start pt-1 text-xs text-muted-foreground">
                       <span className="hidden font-mono sm:inline">{post.readTime}</span>
                       <ArrowRight className="h-4 w-4 transition-all duration-300 group-hover:translate-x-1.5 group-hover:text-primary" />
                     </div>

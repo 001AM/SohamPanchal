@@ -103,18 +103,18 @@ const Projects = () => {
                   type="button"
                   onClick={() => setActive(filter)}
                   aria-pressed={isSelected}
-                  className={`relative rounded-full px-4 py-2 text-xs transition-colors ${
-                    isSelected ? "text-background" : "text-muted-foreground hover:text-foreground"
+                  className={`relative rounded-full border px-4 py-2 text-xs transition-colors ${
+                    isSelected ? "border-transparent text-background" : "border-border/80 text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {isSelected && (
                     <motion.span
                       layoutId="project-filter-pill"
                       transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-foreground"
+                      className="absolute inset-0 z-0 rounded-full bg-foreground"
                     />
                   )}
-                  {filter}
+                  <span className="relative z-10">{filter}</span>
                 </button>
               );
             })}
@@ -124,7 +124,7 @@ const Projects = () => {
           </span>
         </div>
 
-        <StaggerGroup className="mt-6 border-t border-border">
+        <StaggerGroup key={active} className="mt-6 border-t border-border">
           {visible.map((project) => (
             <StaggerItem key={project.title}>
               <article className="group grid gap-8 border-b border-border py-12 transition-colors lg:grid-cols-[3rem_0.8fr_1.2fr] lg:gap-10">

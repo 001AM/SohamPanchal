@@ -97,18 +97,18 @@ const ActivityDashboard = () => {
                 type="button"
                 onClick={() => setActiveFilter(tab)}
                 aria-pressed={isSelected}
-                className={`relative rounded-full px-3.5 py-1.5 text-xs transition-colors ${
-                  isSelected ? "text-background" : "border border-border/80 text-muted-foreground hover:text-foreground"
+                className={`relative rounded-full border px-3.5 py-1.5 text-xs transition-colors ${
+                  isSelected ? "border-transparent text-background" : "border-border/80 text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {isSelected && (
                   <motion.span
                     layoutId="activity-filter-pill"
                     transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-full bg-foreground"
+                    className="absolute inset-0 z-0 rounded-full bg-foreground"
                   />
                 )}
-                {tab}
+                <span className="relative z-10">{tab}</span>
               </button>
             );
           })}

@@ -40,20 +40,20 @@ const Writing = () => {
                 type="button"
                 onClick={() => setActive(category)}
                 aria-pressed={isSelected}
-                className={`relative rounded-full px-4 py-2 text-xs transition-colors ${
+                className={`relative rounded-full border px-4 py-2 text-xs transition-colors ${
                   isSelected
-                    ? "text-background"
-                    : "border border-border text-muted-foreground hover:text-foreground"
+                    ? "border-transparent text-background"
+                    : "border-border text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {isSelected && (
                   <motion.span
                     layoutId="writing-filter-pill"
                     transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-full bg-foreground"
+                    className="absolute inset-0 z-0 rounded-full bg-foreground"
                   />
                 )}
-                {category}
+                <span className="relative z-10">{category}</span>
               </button>
             );
           })}
@@ -98,7 +98,7 @@ const Writing = () => {
                 Notes from the archive, ordered by when they were written.
               </p>
             </div>
-            <StaggerGroup className="border-t border-border">
+            <StaggerGroup key={active} className="border-t border-border">
               {remaining.map((post) => (
                 <StaggerItem key={post.slug}>
                   <Link

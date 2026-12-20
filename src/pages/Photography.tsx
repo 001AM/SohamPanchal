@@ -117,18 +117,20 @@ const Photography = () => {
                   type="button"
                   onClick={() => setActive(filter)}
                   aria-pressed={isSelected}
-                  className={`relative rounded-full px-4 py-2 text-xs transition-colors ${
-                    isSelected ? "text-background" : "text-muted-foreground hover:text-foreground"
+                  className={`relative rounded-full border px-4 py-2 text-xs transition-colors ${
+                    isSelected ? "border-transparent text-background" : "border-border/80 text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {isSelected && (
                     <motion.span
                       layoutId="photo-filter-pill"
                       transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-foreground"
+                      className="absolute inset-0 z-0 rounded-full bg-foreground"
                     />
                   )}
-                  {filter} <span className="ml-1 opacity-60">{count}</span>
+                  <span className="relative z-10">
+                    {filter} <span className="ml-1 opacity-60">{count}</span>
+                  </span>
                 </button>
               );
             })}

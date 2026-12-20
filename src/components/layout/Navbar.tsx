@@ -72,10 +72,10 @@ const Navbar = ({ onOpenCommand }: NavbarProps) => {
                   <motion.span
                     layoutId="nav-active-pill"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-full bg-accent/90"
+                    className="absolute inset-0 z-0 rounded-full bg-accent/90"
                   />
                 )}
-                {link.label}
+                <span className="relative z-10">{link.label}</span>
               </Link>
             );
           })}
