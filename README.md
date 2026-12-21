@@ -1,36 +1,23 @@
-# Soham Panchal | Personal portfolio
+# Soham Panchal
 
-The portfolio is a Vite/React site designed to deploy on Vercel. Live public profile data is provided by a separate Cloudflare Worker in [`backend/`](backend/README.md), so the frontend remains static and fast while the activity feed refreshes automatically.
+Personal site built with Vite, React and three.js: work, writing and off-duty, prerendered to static HTML.
 
-## Run locally
+## Run
 
 ```bash
 npm install
-npm --prefix backend install
-npm run backend:dev
+npm run dev      # http://localhost:3000
+npm run build    # fetch, typecheck, bundle, prerender into dist/
 ```
 
-In a second terminal:
+## Publish
 
-```bash
-cp .env.example .env.local
-npm run dev
-```
+Add a markdown file to `content/` and push. Format in [content/README.md](content/README.md).
+
+Medium posts and public stats are pulled automatically at build time (`scripts/fetch.mjs`) into `src/data/generated.json`. If a source is down, the last committed snapshot is used.
 
 ## Deploy
 
-1. Deploy the Worker with `npm run backend:deploy` and copy its `workers.dev` origin.
-2. In Vercel, set `VITE_ACTIVITY_API_URL` to that Worker origin.
-3. In `backend/wrangler.jsonc`, set `ALLOWED_ORIGIN` to the Vercel production origin and deploy the Worker again.
-4. Deploy the repository to Vercel. Its existing `vercel.json` runs the production build and serves the generated `dist/` directory.
+Vercel, configured by `vercel.json`. `SITE_URL` overrides the domain used for canonical links and the sitemap.
 
-The Worker refreshes its cache every six hours and also refreshes on demand after an edge cache miss. See [`backend/README.md`](backend/README.md) for Substack RSS setup and backend details.
-
-## Checks
-
-```bash
-npm test
-npm run build
-npm run backend:check
-npm --prefix backend run deploy:dry
-```
+`backend/` (a Cloudflare Worker) is no longer used by the frontend but is left in place.

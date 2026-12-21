@@ -5,11 +5,12 @@ import path from "node:path";
 import { createRequire } from "node:module";
 
 const dist = path.resolve("dist");
-const slugs = [...fs.readFileSync("src/data/posts.ts", "utf8").matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]);
-const routes = [
-  "/", "/about", "/projects", "/photography", "/explore", "/writing", "/now", "/contact",
-  ...slugs.map((s) => `/writing/${s}`),
-];
+// url is set only for Medium posts: that is their canonical home
+const posts = new Map([
+  ...JSON.parse(fs.readFileSync("src/data/generated.json", "utf8")).posts.map((p) => [`/writing/${p.slug}`, p.url]),
+  ...fs.readdirSync("content").filter((f) => f.endsWith(".md") && f !== "README.md").map((f) => [`/writing/${f.slice(0, -3)}`, undefined]),
+]);
+const routes = ["/", "/work", "/writing", "/off-duty", ...posts.keys()];
 const site = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) || "").replace(/\/$/, "");
 
 const shell = fs.readFileSync(path.join(dist, "index.html"), "utf8");
@@ -17,6 +18,8 @@ const server = http.createServer((req, res) => {
   const p = path.join(dist, decodeURIComponent(req.url.split("?")[0]));
   const file = fs.existsSync(p) && fs.statSync(p).isFile() ? p : path.join(dist, "index.html");
   res.writeHead(200, { "content-type": { ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" }[path.extname(file)] || "text/html" });
+  // serve the untouched shell for routes: dist/index.html gets overwritten by the prerendered home page
+  if (file === path.join(dist, "index.html")) return res.end(shell);
   fs.createReadStream(file).pipe(res);
 }).listen(0);
 const titles = [];
@@ -24,30 +27,40 @@ const base = `http://localhost:${server.address().port}`;
 
 try {
   const puppeteer = createRequire(import.meta.url)("puppeteer");
-  const browser = await puppeteer.launch({ args: ["--no-sandbox"] });
+  // protocolTimeout bounds every evaluate/content call, so a starved (software WebGL) main thread cannot hang the build
+  const browser = await puppeteer.launch({ args: ["--no-sandbox"], protocolTimeout: 30_000 });
   for (const route of routes) {
-    const page = await browser.newPage();
-    await page.goto(base + route, { waitUntil: "networkidle0" });
-    // per-page title/description from the rendered h1 + first paragraph (pages set none themselves)
-    const meta = await page.evaluate(() => ({
-      h1: document.querySelector("h1")?.textContent?.trim() || "",
-      p: [...document.querySelectorAll("p")].map((e) => e.textContent.trim()).find((t) => t.length > 60)?.slice(0, 200) || "",
-    }));
-    if (route !== "/" && meta.h1) {
-      const esc = (t) => t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-      await page.evaluate((t, d) => {
-        document.title = t;
-        document.querySelector('meta[name="description"]').content = d;
-      }, `${meta.h1} - Soham Panchal`, meta.p);
+    try {
+      const page = await browser.newPage();
+      await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+      // rAF loops do not count as network activity; if the network never settles, render what is there
+      await page.goto(base + route, { waitUntil: "load", timeout: 20_000 });
+      await page.waitForNetworkIdle({ timeout: 10_000 }).catch(() => {});
+      await page.waitForSelector("h1", { timeout: 10_000 }); // lazy routes; also rejects a crashed render
+      // per-page title/description from the rendered h1 + first paragraph (pages set none themselves)
+      const meta = await page.evaluate(() => ({
+        h1: document.querySelector("h1")?.textContent?.trim() || "",
+        p: [...document.querySelectorAll("p")].map((e) => e.textContent.trim()).find((t) => t.length > 60)?.slice(0, 200) || "",
+      }));
+      if (route !== "/" && meta.h1) {
+        const esc = (t) => t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+        await page.evaluate((t, d) => {
+          document.title = t;
+          document.querySelector('meta[name="description"]').content = d;
+        }, `${meta.h1} - Soham Panchal`, meta.p);
+      }
+      titles.push([route, await page.title(), meta.p]);
+      let html = await page.content();
+      const canonical = posts.get(route) || (site && `${site}${route === "/" ? "" : route}`);
+      if (canonical) html = html.replace("</head>", `<link rel="canonical" href="${canonical}" /></head>`);
+      const out = route === "/" ? "index.html" : `${route.slice(1)}/index.html`;
+      fs.mkdirSync(path.dirname(path.join(dist, out)), { recursive: true });
+      fs.writeFileSync(path.join(dist, out), html);
+      await page.close();
+      console.log("prerendered", route);
+    } catch (e) {
+      console.warn("prerender skipped", route, e.message);
     }
-    titles.push([route, await page.title(), meta.p]);
-    let html = await page.content();
-    if (site) html = html.replace("</head>", `<link rel="canonical" href="${site}${route === "/" ? "" : route}" /></head>`);
-    const out = route === "/" ? "index.html" : `${route.slice(1)}/index.html`;
-    fs.mkdirSync(path.dirname(path.join(dist, out)), { recursive: true });
-    fs.writeFileSync(path.join(dist, out), html);
-    await page.close();
-    console.log("prerendered", route);
   }
   await browser.close();
 } catch (e) {
@@ -58,10 +71,10 @@ try {
 server.close();
 
 if (site) {
-  const urls = routes.map((r) => `<url><loc>${site}${r === "/" ? "" : r}</loc></url>`).join("");
+  const urls = routes.filter((r) => !posts.get(r)).map((r) => `<url><loc>${site}${r === "/" ? "" : r}</loc></url>`).join("");
   fs.writeFileSync(path.join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
   fs.appendFileSync(path.join(dist, "robots.txt"), `\nSitemap: ${site}/sitemap.xml\n`);
 }
 
 // llms.txt: plain-text index for LLM agents (llmstxt.org format)
-fs.writeFileSync(path.join(dist, "llms.txt"), `# Soham Panchal\n\n> Engineer, writer, photographer, and explorer from Mumbai working across software, markets, places, and culture.\n\n## Pages\n\n${titles.map(([r, t, d]) => `- [${t}](${site}${r}): ${d}`).join("\n")}\n`);
+fs.writeFileSync(path.join(dist, "llms.txt"), `# Soham Panchal\n\n> Engineer from Mumbai building around LLMs, markets and C++\n\n## Pages\n\n${titles.map(([r, t, d]) => `- [${t}](${site}${r}): ${d}`).join("\n")}\n`);
