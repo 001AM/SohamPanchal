@@ -2,19 +2,30 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { cat, COUNT, king, mountains, network, openBook, orderBook, seaLink, type Palette, type RGB, type Shape } from "../lib/shapes";
+import { blackHole, COUNT, king, mountains, network, openBook, orderBook, seaLink, type Palette, type RGB, type Shape } from "../lib/shapes";
 import { useStage } from "./stage";
 
 const rgb = (hex: string): RGB => new THREE.Color().setStyle(hex, THREE.LinearSRGBColorSpace).toArray() as RGB;
 
 const vertex = /* glsl */ `
   attribute vec3 aTo; attribute vec3 aColor; attribute vec3 aColorTo; attribute vec3 aRand;
-  uniform float uMix, uTime, uSize, uIdle, uBurst; uniform vec2 uPointer;
+  uniform float uMix, uTime, uSize, uIdle, uBurst, uHole; uniform vec2 uPointer;
   varying vec3 vColor;
+  // black hole only: the disc orbits (faster near the middle) and is tipped towards the reader
+  vec3 orbit(vec3 p) {
+    int k = gl_VertexID % 20;
+    if (k > 17) return p;
+    vec2 q = k < 13 ? p.xz : p.xy;
+    float a = uTime * 0.9 / pow(max(length(q), 1.0), 1.5), c = cos(a), s = sin(a);
+    q = mat2(c, s, -s, c) * q;
+    if (k > 12) return vec3(q, p.z);
+    return vec3(q.x, p.y * 0.98 - q.y * 0.2, q.y * 0.98 + p.y * 0.2);
+  }
   void main() {
+    vec3 start = uHole > 0.5 ? orbit(position) : position;
     // each point leaves at its own moment, and drifts out on the way over
     float t = smoothstep(aRand.x * 0.45, aRand.x * 0.45 + 0.55, uMix);
-    vec3 p = mix(position, aTo, t);
+    vec3 p = mix(start, aTo, t);
     vec3 dir = aRand - 0.5;
     p += dir * sin(t * 3.14159) * 2.6 + dir * uBurst * 5.0;
     p += sin(uTime * (0.6 + aRand.y) + aRand.z * 6.28) * 0.014 * uIdle;
@@ -25,6 +36,12 @@ const vertex = /* glsl */ `
     mv.z += smoothstep(0.75, 0.0, d) * 0.5;
     vColor = mix(aColor, aColorTo, t);
     gl_PointSize = uSize * (0.75 + aRand.z * 0.5) / -mv.z;
+    if (uHole > 0.5) {
+      float keep = 1.0 - t;
+      if (gl_VertexID % 20 < 18) vColor *= 1.0 - 0.32 * keep * start.x / max(length(start), 1.0); // the side coming at you is brighter
+      vec3 off = (mv.xyz - (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz) / length(modelViewMatrix[0].xyz);
+      if (keep > 0.98 && uBurst < 0.02 && off.z < -0.05 && length(off.xy) < 1.04) gl_PointSize = 0.0; // nothing shows through the shadow
+    }
     gl_Position = projectionMatrix * mv;
   }`;
 const fragment = /* glsl */ `
@@ -59,7 +76,7 @@ function Cloud({ shapes, reduced }: { shapes: Shape[]; reduced: boolean }) {
     attr("aRand", Float32Array.from({ length: COUNT * 3 }, Math.random));
     const m = new THREE.ShaderMaterial({
       vertexShader: vertex, fragmentShader: fragment, transparent: true,
-      uniforms: { uMix: { value: 0 }, uTime: { value: 0 }, uSize: { value: 1 }, uIdle: { value: 1 }, uBurst: { value: 0 }, uPointer: { value: new THREE.Vector2(99, 99) } },
+      uniforms: { uMix: { value: 0 }, uTime: { value: 0 }, uSize: { value: 1 }, uIdle: { value: 1 }, uBurst: { value: 0 }, uHole: { value: 1 }, uPointer: { value: new THREE.Vector2(99, 99) } },
     });
     return [g, m];
   }, []);
@@ -89,6 +106,7 @@ function Cloud({ shapes, reduced }: { shapes: Shape[]; reduced: boolean }) {
       put("aTo", shapes[from + 1].pos); put("aColorTo", shapes[from + 1].col);
     }
     u.uMix.value = s.at - from;
+    u.uHole.value = from === 0 ? 1 : 0;
     s.burst = THREE.MathUtils.damp(s.burst, 0, 2.6, delta);
     u.uBurst.value = s.burst;
     u.uIdle.value = reduced ? 0 : 1;
@@ -101,15 +119,14 @@ function Cloud({ shapes, reduced }: { shapes: Shape[]; reduced: boolean }) {
     const px = (s.px / size.width - 0.5) * viewport.width, py = (0.5 - s.py / size.height) * viewport.height;
     (u.uPointer.value as THREE.Vector2).lerp(new THREE.Vector2(px, py), 0.18);
 
-    // the cat turns to watch the pointer; everything else sways enough to read as 3D
+    // the black hole only leans with the pointer; everything else sways enough to read as 3D
     const depth = Math.min(1, s.at);
     s.sway = reduced ? 0.35 : Math.sin(u.uTime.value * 0.28) * 0.5;
-    // no mouse yet (or a phone): glance towards the words
-    const lean = s.px < 0 ? -0.3 * (1 - depth) : (s.px / size.width - (narrow ? 0.5 : 0.735)) * (0.9 - depth * 0.68);
-    group.current!.position.set(x - 0.45 * scale * (1 - depth), y, 0); // the cat's tail needs room on the right
+    const lean = s.px < 0 ? 0 : (s.px / size.width - 0.5) * 0.22;
+    group.current!.position.set(x, y, 0);
     group.current!.scale.setScalar(scale);
     s.turn = THREE.MathUtils.damp(s.turn, reduced ? 0 : lean, 4, delta);
-    group.current!.rotation.set(depth * 0.12, s.sway * depth + s.turn, 0);
+    group.current!.rotation.set(depth * 0.12, s.sway * depth + s.turn, -0.16 * (1 - depth));
   });
 
   return <group ref={group}><points geometry={geometry} material={material} frustumCulled={false} /></group>;
@@ -119,7 +136,7 @@ export default function Morph() {
   const { ref, reduced, colors, ok } = useStage();
   const shapes = useMemo(() => {
     const p: Palette = { accent: rgb(colors.ask), cool: rgb(colors.bid), text: rgb(colors.ink) };
-    return [cat(p), network(p), orderBook(p), openBook(p), mountains(p), king(p), seaLink(p)];
+    return [blackHole(p), network(p), orderBook(p), openBook(p), mountains(p), king(p), seaLink(p)];
   }, [colors]);
 
   return (

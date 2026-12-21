@@ -39,7 +39,7 @@ export default function Home() {
             <Link className="btn" to="/about">Meet the whole person</Link>
             <Link className="btn quiet" to="/writing">Read my writing</Link>
           </div>
-          <p className="hint">Scroll. The {COUNT.toLocaleString("en")} points in this cat become everything else on this page. Click beside it to startle it.</p>
+          <p className="hint">Scroll. The {COUNT.toLocaleString("en")} points in this black hole become everything else on this page. Click near it to disturb it.</p>
         </div>
       </section>
 

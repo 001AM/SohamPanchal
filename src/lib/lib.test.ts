@@ -39,7 +39,7 @@ test("sanitiser strips scripts, handlers and non-https urls", () => {
 
 test("every shape has the same finite, on-screen points", () => {
   const p: shapes.Palette = { accent: [1, 0, 0], cool: [0, 0, 1], text: [1, 1, 1] };
-  const all = [shapes.cat, shapes.network, shapes.orderBook, shapes.openBook, shapes.mountains, shapes.king, shapes.seaLink].map((f) => f(p));
+  const all = [shapes.blackHole, shapes.network, shapes.orderBook, shapes.openBook, shapes.mountains, shapes.king, shapes.seaLink].map((f) => f(p));
   for (const { pos, col } of all) {
     expect(pos.length).toBe(shapes.COUNT * 3);
     expect(pos.every((v) => Math.abs(v) < 5)).toBe(true);
