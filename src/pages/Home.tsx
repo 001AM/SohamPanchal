@@ -31,7 +31,7 @@ export default function Home() {
           <h1>
             I build things to find out{" "}
             <span className="swash">how they work.
-              <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13C60 4 128 3 178 8s84 7 119-3" pathLength="1" /></svg>
+              <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13C60 4 128 3 178 8s84 7 119-3" /></svg>
             </span>
           </h1>
           <p className="lede">I'm Soham, an engineer from Mumbai. Mostly that means AI tools and trading systems. Away from the laptop it means treks, photographs and losing at chess.</p>
