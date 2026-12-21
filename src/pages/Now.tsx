@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 const THREADS: [string, string, string, string][] = [
   ["Building", "The LLM monitor, which still needs finishing, and the trading simulator.", "/work", "See both"],

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { formatDate, posts, type Kind } from "../lib/content";
 
 const ArticleMap = lazy(() => import("../three/ArticleMap"));

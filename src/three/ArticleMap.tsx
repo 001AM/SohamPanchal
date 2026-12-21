@@ -1,7 +1,7 @@
 // Posts as points in 3D: TF-IDF vectors, PCA layout, each linked to its two nearest neighbours.
 import { useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import * as THREE from "three";
 import { posts } from "../lib/content";
 import { layout, similarity, vectors } from "../lib/project";

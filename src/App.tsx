@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, StaticRouter, useLocation } from "react-router";
 import Home from "./pages/Home";
 import Writing from "./pages/Writing";
 import Post from "./pages/Post";
@@ -16,7 +16,7 @@ const MOVED: Record<string, string> = {
 
 function Frame() {
   const { pathname, hash } = useLocation();
-  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "dark");
+  const [theme, setTheme] = useState(() => (typeof document !== "undefined" && document.documentElement.dataset.theme) || "dark");
 
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
@@ -65,6 +65,11 @@ function Frame() {
       </footer>
     </>
   );
+}
+
+/** One route as static markup, for scripts/prerender.mjs. */
+export function Page({ url }: { url: string }) {
+  return <StaticRouter location={url}><Frame /></StaticRouter>;
 }
 
 export default function App() {

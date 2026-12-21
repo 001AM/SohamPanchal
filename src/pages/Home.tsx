@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { formatDate, posts, stats } from "../lib/content";
 import { COUNT } from "../lib/shapes";
 import { PHOTOS, thumb } from "../data/photos";
