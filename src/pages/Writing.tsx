@@ -15,8 +15,8 @@ export default function Writing() {
   return (
     <div className="page">
       <div className="wrap">
-        <h1>Ideas become clearer on the page.</h1>
-        <p className="lede">Notes on AI, systems, markets and learning. Below is everything I have written, arranged so that pieces about similar things sit close together.</p>
+        <h1>Everything I've written.</h1>
+        <p className="lede">AI, markets, Python and a lot of Django. Each dot is an article, and similar ones sit close together.</p>
       </div>
 
       <Suspense fallback={<div className="map" />}>
@@ -31,7 +31,7 @@ export default function Writing() {
             </button>
           ))}
         </div>
-        {shown.length === 0 ? <p className="empty">Nothing published here yet. It will appear here first.</p> : (
+        {shown.length === 0 ? <p className="empty">Nothing here yet.</p> : (
           <ul className="list">
             {shown.map((p) => (
               <li key={p.slug}>

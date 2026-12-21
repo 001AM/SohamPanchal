@@ -9,15 +9,15 @@ export default function Work() {
   return (
     <div className="page">
       <div className="wrap">
-        <h1>Built from the problem outward.</h1>
-        <p className="lede">I like software where the hard part is not only writing code. It is understanding the system, choosing useful constraints, and making failure visible before it becomes expensive.</p>
+        <h1>What I've built, and why.</h1>
+        <p className="lede">Each of these started with a question I couldn't answer. The first one you can play with.</p>
       </div>
 
       <section className="lab" id="order-book">
         <div className="wrap">
           <h2>{lab.title}</h2>
           <p className="question">{lab.question}</p>
-          <p className="measure">{lab.summary} Here is a toy version. Send an order and watch it eat through the levels: the further it reaches, the worse your price.</p>
+          <p className="measure">{lab.summary} Below is a toy version. Send an order and watch it eat through the levels. The deeper it goes, the worse your price.</p>
         </div>
         <Suspense fallback={<div className="book"><div className="book-canvas" /></div>}><OrderBook /></Suspense>
         <div className="wrap">

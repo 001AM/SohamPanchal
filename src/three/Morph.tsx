@@ -113,8 +113,8 @@ function Cloud({ shapes, reduced }: { shapes: Shape[]; reduced: boolean }) {
     if (!reduced) u.uTime.value += delta;
 
     const narrow = size.width < 820;
-    const scale = narrow ? Math.min(viewport.width / 6, viewport.height * 0.38 / 5) : Math.min(viewport.height / 6.6, (viewport.width * 0.5) / 6);
-    const x = narrow ? 0 : viewport.width * 0.235, y = narrow ? viewport.height * 0.18 : -viewport.height * 0.02;
+    const scale = narrow ? Math.min(viewport.width / 6, viewport.height * 0.31 / 5) : Math.min(viewport.height / 6.6, (viewport.width * 0.5) / 6);
+    const x = narrow ? 0 : viewport.width * 0.235, y = narrow ? viewport.height * 0.25 : -viewport.height * 0.02;
     u.uSize.value = scale * 36 * gl.getPixelRatio() * (size.height / 860) * (narrow ? 1.25 : 1);
     const px = (s.px / size.width - 0.5) * viewport.width, py = (0.5 - s.py / size.height) * viewport.height;
     (u.uPointer.value as THREE.Vector2).lerp(new THREE.Vector2(px, py), 0.18);

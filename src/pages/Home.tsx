@@ -29,41 +29,41 @@ export default function Home() {
       <section data-shape className="scene hero">
         <div>
           <h1>
-            A life built around{" "}
-            <span className="swash">curiosity.
+            I build things to find out{" "}
+            <span className="swash">how they work.
               <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13C60 4 128 3 178 8s84 7 119-3" pathLength="1" /></svg>
             </span>
           </h1>
-          <p className="lede">I'm Soham, an engineer from Mumbai. I build AI and trading systems, write down what they teach me, and leave the screen for mountains, city streets and chess.</p>
+          <p className="lede">I'm Soham, an engineer from Mumbai. Mostly that means AI tools and trading systems. Away from the laptop it means treks, photographs and losing at chess.</p>
           <div className="actions">
-            <Link className="btn" to="/about">Meet the whole person</Link>
-            <Link className="btn quiet" to="/writing">Read my writing</Link>
+            <Link className="btn" to="/about">More about me</Link>
+            <Link className="btn quiet" to="/writing">Read my articles</Link>
           </div>
-          <p className="hint">Scroll. The {COUNT.toLocaleString("en")} points in this black hole become everything else on this page. Click near it to disturb it.</p>
+          <p className="hint">Keep scrolling. These {COUNT.toLocaleString("en")} points rearrange into everything below. Click to scatter them.</p>
         </div>
       </section>
 
       <section data-shape className="scene">
         <div>
-          <h2>I make AI features measurable.</h2>
-          <p>A misplaced retry loop or a wordy system prompt can burn a month's budget overnight. So I build the layer that watches: prompts, tokens, latency, cost and failures, across every model provider.</p>
-          <p>The question I keep returning to is how you operate something unpredictable with confidence.</p>
-          <p className="more"><Link to="/work">See the work</Link><Link to="/writing/multi-provider-llm-routing">Read how I route between models</Link></p>
+          <h2>An AI bill should never be a surprise.</h2>
+          <p>One bad retry loop can burn a month's budget overnight. I'm building a monitor for that: what each call cost, how long it took and why it failed, whichever model it went to.</p>
+          <p>It isn't finished. The code is public anyway.</p>
+          <p className="more"><Link to="/work">See the project</Link><Link to="/writing/multi-provider-llm-routing">How I pick between models</Link></p>
         </div>
       </section>
 
       <section data-shape className="scene">
         <div>
-          <h2>I take markets apart to see how they work.</h2>
-          <p>This is an order book: buyers on one side, sellers on the other, and every trade happens in the gap. I wrote a matching engine for one in C++, with a Python backtester that refuses to let a strategy see the future.</p>
-          <p>Blunt version: it is a simulator on my laptop, not a trading desk. That is what makes it a good place to learn.</p>
-          <p className="more"><Link to="/work#order-book">Trade against the book</Link><Link to="/writing/backtesting-avoiding-look-ahead-bias">Read about look-ahead bias</Link></p>
+          <h2>I wrote a tiny exchange to understand real ones.</h2>
+          <p>This shape is an order book: buyers on the left, sellers on the right, trades where they meet. Mine is a matching engine in C++, with a Python backtester that can't peek at tomorrow's prices.</p>
+          <p>It runs on my laptop against simulated orders. It has never touched real money.</p>
+          <p className="more"><Link to="/work#order-book">Place an order</Link><Link to="/writing/backtesting-avoiding-look-ahead-bias">How backtests fool you</Link></p>
         </div>
       </section>
 
       <section data-shape className="scene">
         <div>
-          <h2>I write to find out what I think.</h2>
+          <h2>If I can't explain it, I don't understand it yet.</h2>
           <ul className="list">
             {posts.slice(0, 5).map((p) => (
               <li key={p.slug}><Link to={`/writing/${p.slug}`}>{p.title}</Link><time dateTime={p.date}>{formatDate(p.date)}</time></li>
@@ -75,10 +75,10 @@ export default function Home() {
 
       <section data-shape className="scene">
         <div>
-          <h2>The world makes more sense on foot.</h2>
-          <p>Triund is a steady climb above Dharamshala that opens into the whole Dhauladhar range. The trail stays with me for the shift in scale, from forest paths to mountains filling the horizon.</p>
-          <p>Bhandardara is the opposite: water, monsoon-green hills and quiet roads. Less about reaching a summit, more about letting the place set the pace.</p>
-          <p className="more"><Link to="/outside">Open the field notes</Link></p>
+          <h2>Two places I keep going back to in my head.</h2>
+          <p>Triund is a steady climb above Dharamshala. You walk through forest, and then the Dhauladhar range fills the whole horizon.</p>
+          <p>Bhandardara is slower. Waterfalls, quiet roads, hills that turn green in the monsoon, and no summit you have to reach.</p>
+          <p className="more"><Link to="/outside">Places and photographs</Link></p>
         </div>
       </section>
 
@@ -96,17 +96,17 @@ export default function Home() {
 
       <section data-shape className="scene">
         <div>
-          <h2>I lose at chess, usefully.</h2>
-          <p>{stats.chess && <>My rapid rating is {stats.chess.rapid}, so this is not a boast. </>}Chess is practice in calculation, patience, and living with imperfect decisions.</p>
-          <p>Formula 1 is the other obsession. Ferrari's legacy is the part I return to most. Football is still an open door: I have not found the club, player or story that gives me a reason to care.</p>
-          <p className="more"><a href="https://www.chess.com/member/soham0410" target="_blank" rel="noopener noreferrer">Play me on Chess.com</a><Link to="/about">Read the sev puri story</Link></p>
+          <h2>{stats.chess ? `My chess rating is ${stats.chess.rapid}.` : "I am not good at chess."}</h2>
+          <p>That is not a boast. I play because it makes me slow down, calculate, and live with the move I made.</p>
+          <p>Formula 1 is the sport I actually follow, and Ferrari's history is the part I like most. I'd like to care about football too. So far nobody has given me a good reason.</p>
+          <p className="more"><a href="https://www.chess.com/member/soham0410" target="_blank" rel="noopener noreferrer">Beat me on Chess.com</a><Link to="/about">The sev puri story</Link></p>
         </div>
       </section>
 
       <section data-shape className="scene" id="contact">
         <div>
-          <h2>Good work often starts with a good question.</h2>
-          <p>Bring me an engineering problem with real depth, an argument about markets or Formula 1, or the best place to eat near your next trek.</p>
+          <h2>Got a hard problem? Email me.</h2>
+          <p>I also accept arguments about markets or Formula 1, and tips on where to eat near a trek.</p>
           <p className="email"><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
           <div className="actions">
             <CopyEmail />

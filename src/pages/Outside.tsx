@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { PHOTOS, thumb } from "../data/photos";
 
 const PLACES = [
-  ["Mama Kane, Dadar", "My go-to place for misal pav. You can find me here at least once a month when I visit Shri Siddhi Vinayak Temple."],
-  ["Colaba", "Old facades, cafés, sea air, visitors, and residents sharing the same few streets."],
-  ["Carter Road, Bandra", "A long coastal pause for sunsets, conversations, and watching the city exhale."],
-  ["Sassoon Docks", "A working waterfront where the city feels raw, immediate, and completely awake."],
-  ["Anywhere, in the rain", "Reflections, stalled traffic, wet platforms, sudden green, and a different quality of light."],
+  ["Mama Kane, Dadar", "Misal pav. I'm here at least once a month, usually around a visit to Shri Siddhivinayak Temple."],
+  ["Colaba", "Old buildings, cafés and sea air, with tourists and locals squeezed into the same few streets."],
+  ["Carter Road, Bandra", "Where I'd send you for a sunset and a long conversation."],
+  ["Sassoon Docks", "A working fishing dock. Loud, raw and wide awake."],
+  ["Anywhere, in the rain", "Stalled traffic, wet platforms, reflections everywhere. The city photographs best when it's soaked."],
 ];
 
 export default function Outside() {
@@ -21,8 +21,8 @@ export default function Outside() {
       <header className="vista">
         <img src="/images/trip_012.jpg" alt="Dhauladhar peaks at dusk" />
         <div className="wrap">
-          <h1>The world makes more sense on foot.</h1>
-          <p className="lede">Mountain trails, city walks, food, and the places that interrupt routine.</p>
+          <h1>Where I go when the laptop closes.</h1>
+          <p className="lede">Two treks, five corners of Mumbai, and the photographs I took on the way.</p>
         </div>
       </header>
 
@@ -31,23 +31,23 @@ export default function Outside() {
           <img src={thumb("trip_013.jpg")} alt="Mountains above Naddi" loading="lazy" />
           <div>
             <h2>Triund</h2>
-            <p>A steady climb above Dharamshala that opens into a wide view of the Dhauladhar range. The trail stays with me for the shift in scale, from forest paths to mountains filling the horizon.</p>
+            <p>A steady climb above Dharamshala. The path runs through forest, then opens out and the Dhauladhar range takes up the whole horizon.</p>
           </div>
         </section>
         <section className="trek flip">
           <img src={thumb("mumbai_169.jpg")} alt="A waterfall in the green Sahyadri hills" loading="lazy" />
           <div>
             <h2>Bhandardara</h2>
-            <p>Water, monsoon-green hills, waterfalls, and quiet roads through the Western Ghats. Less about reaching one summit and more about letting the whole region set the pace.</p>
+            <p>Waterfalls, monsoon-green hills and quiet roads through the Western Ghats. There's no single summit to tick off, so you stop wherever looks good.</p>
           </div>
         </section>
 
         <section className="split">
-          <h2>A Mumbai notebook</h2>
+          <h2>Mumbai, if you visit</h2>
           <dl>{PLACES.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
         </section>
 
-        <h2 id="photographs">Proof that I was paying attention</h2>
+        <h2 id="photographs">Photographs</h2>
         <div className="gallery">
           {PHOTOS.map(([f, a], i) => (
             <button key={f} type="button" onClick={() => { setOpen(i); dialog.current?.showModal(); }}>
