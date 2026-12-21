@@ -32,4 +32,5 @@ export const posts: Post[] = [...local, ...data.posts.map((p) => ({ ...p, kind: 
 export const stats = data.stats as Stats;
 export const fetched: string = data.fetched;
 
-export const formatDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+// "2026-03" has no day, so none is shown
+export const formatDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: iso.length > 7 ? "numeric" : undefined, month: "short", year: "numeric", timeZone: "UTC" });

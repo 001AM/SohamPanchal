@@ -10,7 +10,7 @@ const posts = new Map([
   ...JSON.parse(fs.readFileSync("src/data/generated.json", "utf8")).posts.map((p) => [`/writing/${p.slug}`, p.url]),
   ...fs.readdirSync("content").filter((f) => f.endsWith(".md") && f !== "README.md").map((f) => [`/writing/${f.slice(0, -3)}`, undefined]),
 ]);
-const routes = ["/", "/work", "/writing", "/off-duty", ...posts.keys()];
+const routes = ["/", "/about", "/work", "/writing", "/outside", "/now", ...posts.keys()];
 const site = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) || "").replace(/\/$/, "");
 
 const shell = fs.readFileSync(path.join(dist, "index.html"), "utf8");
@@ -77,4 +77,4 @@ if (site) {
 }
 
 // llms.txt: plain-text index for LLM agents (llmstxt.org format)
-fs.writeFileSync(path.join(dist, "llms.txt"), `# Soham Panchal\n\n> Engineer from Mumbai building around LLMs, markets and C++\n\n## Pages\n\n${titles.map(([r, t, d]) => `- [${t}](${site}${r}): ${d}`).join("\n")}\n`);
+fs.writeFileSync(path.join(dist, "llms.txt"), `# Soham Panchal\n\n> Engineer from Mumbai who builds AI and trading systems, writes, photographs and treks\n\n## Pages\n\n${titles.map(([r, t, d]) => `- [${t}](${site}${r}): ${d}`).join("\n")}\n`);

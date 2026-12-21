@@ -1,56 +1,48 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
+import { projects } from "../data/projects";
 
-const gh = (name: string) => `https://github.com/001AM/${name}`;
-
-const PROJECTS = [
-  {
-    name: "quant-execution-lab",
-    built: "Python, C++",
-    text: [
-      "A trading research and execution simulator, not a live trading application. Python handles market data, an event-driven backtester, portfolio accounting and risk. C++ handles a price-time priority order book, matching engine, TWAP, VWAP and POV execution, and benchmarks.",
-      "The recorded Apple M4 release build reaches about 1.07M operations per second on a mixed workload. That is local evidence, not exchange latency. The Python and C++ halves are still independent: a strategy cannot send orders into the engine.",
-    ],
-  },
-  {
-    name: "BackTesting",
-    built: "FastAPI, React, PostgreSQL",
-    text: ["A backtesting platform for Indian equities. You filter and rank companies on fundamentals, choose a rebalancing period and position sizing, then look at the equity curve, drawdowns and trade log."],
-  },
-  {
-    name: "llmstackwatch-python",
-    built: "Python",
-    text: ["A small SDK that wraps calls to OpenAI, Anthropic and Google models and posts the duration and token counts of each traced call to a logging endpoint."],
-  },
-  {
-    name: "llm-stack-monitor",
-    built: "FastAPI, React",
-    text: [
-      "The server and dashboard side of the same idea: sign-in, API keys and a data model for traces and generations.",
-      "It is unfinished. The logging endpoint prints what it receives without storing it, and the dashboard charts run on hard-coded sample data.",
-    ],
-  },
-];
+const OrderBook = lazy(() => import("../three/OrderBook"));
 
 export default function Work() {
   useEffect(() => { document.title = "Work | Soham Panchal"; }, []);
-
+  const [lab, ...rest] = projects;
   return (
-    <div className="wrap page">
-      <h1>Work</h1>
-      <p className="lede">Four repositories, including what is missing from them.</p>
-      <ul className="projects">
-        {PROJECTS.map((p) => (
-          <li key={p.name}>
-            <div>
-              <h2><a href={gh(p.name)} target="_blank" rel="noopener noreferrer">{p.name}</a></h2>
-              <p className="meta">{p.built}</p>
+    <div className="page">
+      <div className="wrap">
+        <h1>Built from the problem outward.</h1>
+        <p className="lede">I like software where the hard part is not only writing code. It is understanding the system, choosing useful constraints, and making failure visible before it becomes expensive.</p>
+      </div>
+
+      <section className="lab" id="order-book">
+        <div className="wrap">
+          <h2>{lab.title}</h2>
+          <p className="question">{lab.question}</p>
+          <p className="measure">{lab.summary} Here is a toy version. Send an order and watch it eat through the levels: the further it reaches, the worse your price.</p>
+        </div>
+        <Suspense fallback={<div className="book"><div className="book-canvas" /></div>}><OrderBook /></Suspense>
+        <div className="wrap">
+          <p className="measure">{lab.approach}</p>
+          <p className="more"><a href={lab.repo} target="_blank" rel="noopener noreferrer">Read the code</a></p>
+        </div>
+      </section>
+
+      <div className="wrap projects">
+        {rest.map((p) => (
+          <details key={p.title} name="project">
+            <summary>
+              <h2>{p.title}</h2>
+              <span>{p.kind}</span>
+              <p className="question">{p.question}</p>
+            </summary>
+            <div className="inside">
+              <p>{p.summary}</p>
+              <p>{p.approach}</p>
+              <p className="stack">Built with {p.stack.slice(0, -1).join(", ")} and {p.stack[p.stack.length - 1]}.</p>
+              {p.repo && <p className="more"><a href={p.repo} target="_blank" rel="noopener noreferrer">Read the code</a></p>}
             </div>
-            <div>{p.text.map((t) => <p key={t}>{t}</p>)}</div>
-          </li>
+          </details>
         ))}
-      </ul>
-      <h2>Day job</h2>
-      <p className="measure">As listed on my <a href={gh("001AM")} target="_blank" rel="noopener noreferrer">GitHub profile</a>: full-stack developer at AltissAdvance Tech, on a WhatsApp Business platform built with Django, React and MySQL.</p>
+      </div>
     </div>
   );
 }

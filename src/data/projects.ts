@@ -1,0 +1,55 @@
+export type Project = { title: string; kind: string; summary: string; question: string; approach: string; stack: string[]; repo?: string };
+
+export const projects: Project[] = [
+  {
+    title: "Quant execution lab",
+    kind: "C++ and Python",
+    summary: "A trading research and execution simulator: event-driven backtests and risk in Python, a price-time priority order book and matching engine in C++20.",
+    question: "What actually happens between having a trading idea and getting filled on it?",
+    approach: "Deterministic workflows end to end, no look-ahead, explicit costs, and TWAP, VWAP and POV execution against a simulated book. About 1.07 million operations a second on my M4. That is a laptop number, not an exchange latency claim.",
+    stack: ["C++20", "Python", "FastAPI", "CMake"],
+    repo: "https://github.com/001AM/quant-execution-lab",
+  },
+  {
+    title: "LLM monitoring platform",
+    kind: "AI infrastructure",
+    summary: "An observability layer for understanding prompts, token usage, latency, cost, and failures across multiple model providers.",
+    question: "How do you make an unpredictable AI feature measurable enough to operate with confidence?",
+    approach: "Provider-neutral event ingestion, asynchronous processing, durable storage, and a focused dashboard for investigating cost and performance.",
+    stack: ["Python", "FastAPI", "PostgreSQL", "Redis", "React"],
+    repo: "https://github.com/001AM/llmstackwatch-python",
+  },
+  {
+    title: "Stock backtesting engine",
+    kind: "Trading systems",
+    summary: "An event-driven environment for evaluating trading strategies against historical market data and realistic execution constraints.",
+    question: "How do you test an idea without quietly giving the strategy information it could never have known?",
+    approach: "Strict point-in-time data access, event simulation, transaction cost modelling, and performance analysis built around reproducibility.",
+    stack: ["Python", "Pandas", "NumPy", "Plotly", "PostgreSQL"],
+    repo: "https://github.com/001AM/BackTesting",
+  },
+  {
+    title: "AI job matcher",
+    kind: "Applied AI",
+    summary: "A semantic matching system that connects developer profiles with relevant opportunities through skills, experience, and preferences.",
+    question: "Can matching go beyond brittle keyword overlap without becoming impossible to explain?",
+    approach: "Structured profiles, vector embeddings, explicit preference filters, and an interface that keeps the reasons behind a match visible.",
+    stack: ["Python", "LangChain", "Pinecone", "FastAPI", "React"],
+  },
+  {
+    title: "Market sentiment pipeline",
+    kind: "Data systems",
+    summary: "A collection and analysis pipeline for turning fast-moving public financial conversation into researchable market signals.",
+    question: "How do you collect noisy, changing web data reliably without confusing volume for insight?",
+    approach: "Distributed collection, resilient queues, normalization, entity extraction, and sentiment scoring with confidence attached.",
+    stack: ["Python", "Scrapy", "Redis", "PostgreSQL", "NLP"],
+  },
+  {
+    title: "Broker data pipeline",
+    kind: "Financial infrastructure",
+    summary: "An automated pipeline for collecting, validating, transforming, and serving market data from brokerage APIs.",
+    question: "What does reliable market data infrastructure look like when every source has different limits and failure modes?",
+    approach: "Idempotent jobs, source adapters, gap detection, time-series storage, and clear recovery paths when upstream data is incomplete.",
+    stack: ["Python", "Celery", "PostgreSQL", "Docker", "Redis"],
+  },
+];
