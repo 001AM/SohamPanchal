@@ -1,8 +1,8 @@
 // One cloud of points behind the home page. Sections carry data-shape; the cloud becomes whichever is on screen.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { COUNT, king, mountains, network, openBook, orderBook, portrait, seaLink, type Palette, type RGB, type Shape } from "../lib/shapes";
+import { cat, COUNT, king, mountains, network, openBook, orderBook, seaLink, type Palette, type RGB, type Shape } from "../lib/shapes";
 import { useStage } from "./stage";
 
 const rgb = (hex: string): RGB => new THREE.Color().setStyle(hex, THREE.LinearSRGBColorSpace).toArray() as RGB;
@@ -50,7 +50,7 @@ function Cloud({ shapes, reduced }: { shapes: Shape[]; reduced: boolean }) {
   const group = useRef<THREE.Group>(null);
   const { viewport, size, gl } = useThree();
   const sections = useRef<HTMLElement[]>([]);
-  const state = useRef({ at: 0, from: -1, burst: reduced ? 0 : 1, px: 99, py: 99, sway: 0 });
+  const state = useRef({ at: 0, from: -1, burst: reduced ? 0 : 1, px: -9999, py: -9999, sway: 0, turn: 0 });
 
   const [geometry, material] = useMemo(() => {
     const g = new THREE.BufferGeometry();
@@ -101,46 +101,30 @@ function Cloud({ shapes, reduced }: { shapes: Shape[]; reduced: boolean }) {
     const px = (s.px / size.width - 0.5) * viewport.width, py = (0.5 - s.py / size.height) * viewport.height;
     (u.uPointer.value as THREE.Vector2).lerp(new THREE.Vector2(px, py), 0.18);
 
-    // the portrait faces you; everything else sways enough to read as 3D
+    // the cat turns to watch the pointer; everything else sways enough to read as 3D
     const depth = Math.min(1, s.at);
     s.sway = reduced ? 0.35 : Math.sin(u.uTime.value * 0.28) * 0.5;
-    const lean = s.px > size.width ? 0 : (s.px / size.width - 0.5) * 0.22;
-    group.current!.position.set(x, y, 0);
+    // no mouse yet (or a phone): glance towards the words
+    const lean = s.px < 0 ? -0.3 * (1 - depth) : (s.px / size.width - (narrow ? 0.5 : 0.735)) * (0.9 - depth * 0.68);
+    group.current!.position.set(x - 0.45 * scale * (1 - depth), y, 0); // the cat's tail needs room on the right
     group.current!.scale.setScalar(scale);
-    group.current!.rotation.set(depth * 0.12, s.sway * depth + lean, 0);
+    s.turn = THREE.MathUtils.damp(s.turn, reduced ? 0 : lean, 4, delta);
+    group.current!.rotation.set(depth * 0.12, s.sway * depth + s.turn, 0);
   });
 
   return <group ref={group}><points geometry={geometry} material={material} frustumCulled={false} /></group>;
 }
 
-function usePhoto() {
-  const [photo, setPhoto] = useState<ImageData | null>(null);
-  useEffect(() => {
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement("canvas");
-      c.width = img.width; c.height = img.height;
-      const ctx = c.getContext("2d", { willReadFrequently: true })!;
-      ctx.drawImage(img, 0, 0);
-      setPhoto(ctx.getImageData(0, 0, c.width, c.height));
-    };
-    img.src = "/images/portrait-points.png";
-  }, []);
-  return photo;
-}
-
 export default function Morph() {
   const { ref, reduced, colors, ok } = useStage();
-  const photo = usePhoto();
   const shapes = useMemo(() => {
-    if (!photo) return null;
     const p: Palette = { accent: rgb(colors.ask), cool: rgb(colors.bid), text: rgb(colors.ink) };
-    return [portrait(photo, p.text[0] > 0.5), network(p), orderBook(p), openBook(p), mountains(p), king(p), seaLink(p)];
-  }, [photo, colors]);
+    return [cat(p), network(p), orderBook(p), openBook(p), mountains(p), king(p), seaLink(p)];
+  }, [colors]);
 
   return (
     <div ref={ref} className="morph" aria-hidden="true">
-      {ok && shapes && (
+      {ok && (
         <Canvas flat linear dpr={[1, 2]} camera={{ fov: 35, position: [0, 0, 12] }} style={{ pointerEvents: "none" }}>
           <Cloud shapes={shapes} reduced={reduced} />
         </Canvas>

@@ -22,28 +22,77 @@ function build(seed: number, point: (i: number, rand: () => number) => Point): S
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
 
-/** The photo itself: dense on the face, thinning out over the shirt until it dissolves. */
-export function portrait({ data, width, height }: { data: Uint8ClampedArray; width: number; height: number }, onDark = true): Shape {
-  const pick = seeded(7);
-  const kept: number[] = [];
-  for (let i = 0; i < width * height; i++) {
-    if (data[i * 4 + 3] < 140) continue;
-    const u = (i % width) / width, v = Math.floor(i / width) / height;
-    const fromFace = Math.hypot((u - 0.52) * 1.15, v - 0.35);
-    const density = clamp(1.25 - Math.max(0, fromFace - 0.3) * 2.6, 0.22) * clamp((1 - v) * 5) * clamp(u * 9) * clamp((1 - u) * 9);
-    if (pick() < density) kept.push(i);
-  }
-  return build(11, (i, rand) => {
-    const k = kept.length > COUNT ? kept[Math.floor((i / COUNT) * kept.length)] : kept[i < kept.length ? i : Math.floor(rand() * kept.length)] ?? 0;
-    // dark page: open up the shadows so hair reads. light page: hold back the white shirt.
-    const lift = (v: number) => (onDark ? 0.1 + Math.pow(v / 255, 0.72) * 0.95 : Math.pow(v / 255, 1.1) * 0.8);
-    const [r, g, b] = [lift(data[k * 4]), lift(data[k * 4 + 1]), lift(data[k * 4 + 2])];
-    return [
-      ((k % width) + rand() * 0.4) / width * 5.6 - 2.85,
-      2.75 - (Math.floor(k / width) + rand() * 0.4) / height * 5.6,
-      (0.3 * r + 0.59 * g + 0.11 * b) * 0.45 - 0.2,
-      [r, g, b],
-    ];
+type Vec = [number, number, number];
+type Blob = { at: Vec; r: Vec; part: "body" | "bib" | "head" };
+const both = (at: Vec, r: Vec, part: Blob["part"]): Blob[] => [{ at, r, part }, { at: [-at[0], at[1], at[2]], r, part }];
+const CAT: Blob[] = [
+  { at: [0, -1.05, -0.1], r: [1.08, 1.45, 0.95], part: "body" },
+  { at: [0, -0.35, 0.3], r: [0.74, 1.15, 0.72], part: "bib" },
+  { at: [0, 1.1, 0.35], r: [1.02, 0.84, 0.8], part: "head" },
+  ...both([0.82, -1.8, 0.25], [0.56, 0.7, 0.85], "body"),
+  ...both([0.32, -1.5, 0.78], [0.23, 0.95, 0.25], "body"),
+  ...both([0.34, -2.33, 1.02], [0.29, 0.18, 0.38], "bib"),
+  ...both([0.19, 0.83, 1.05], [0.25, 0.19, 0.2], "bib"),
+];
+// the tail runs out from behind and curls into a question mark
+const TAIL = [[0.7, -2.2, -0.4], [1.5, -2.25, -0.3], [2.05, -1.75, -0.2], [2.08, -0.95, -0.2], [2.3, -0.3, -0.2], [2.72, 0.3, -0.2], [2.5, 0.95, -0.2], [1.95, 1.05, -0.2], [1.62, 0.62, -0.2]]
+  .map(([x, y, z]) => ({ x, y, z }));
+const onTail = (t: number) => {
+  const f = Math.min(t, 0.9999) * (TAIL.length - 1), i = Math.floor(f), u = f - i;
+  const [p0, p1, p2, p3] = [-1, 0, 1, 2].map((o) => TAIL[clamp(i + o, 0, TAIL.length - 1)]);
+  return (["x", "y", "z"] as const).map((k) =>
+    0.5 * (2 * p1[k] + (p2[k] - p0[k]) * u + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u * u + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * u * u * u)) as Vec;
+};
+
+/** A sitting cat, because curiosity. Only the side facing the reader is drawn, so the points stay dense. */
+export function cat(p: Palette): Shape {
+  const weights = CAT.map(({ r }) => r[0] * r[1] + r[1] * r[2] + r[0] * r[2]);
+  const total = weights.reduce((a, b) => a + b);
+  const pupil: RGB = [0.04, 0.05, 0.06];
+  const light = (n: Vec) => 0.42 + 0.68 * clamp((-n[0] * 0.45 + n[1] * 0.6 + n[2] * 0.65) * 0.6 + 0.4);
+  const face = (x: number, y: number, out = 0): Vec => {
+    const { at, r } = CAT[2];
+    return [x, y, at[2] + r[2] * Math.sqrt(Math.max(0, 1 - ((x - at[0]) / r[0]) ** 2 - ((y - at[1]) / r[1]) ** 2)) + out];
+  };
+  return build(83, (i, rand) => {
+    const k = i % 100, side = rand() < 0.5 ? -1 : 1;
+    if (k < 7) { // eyes
+      const a = rand() * Math.PI * 2, r = Math.sqrt(rand());
+      const dx = Math.cos(a) * r * 0.22, dy = Math.sin(a) * r * 0.2;
+      return [...face(side * 0.4 + dx, 1.2 + dy + dx * side * 0.25, 0.03), Math.abs(dx) < 0.065 * Math.sqrt(1 - (dy / 0.2) ** 2) ? pupil : p.accent, 1.1];
+    }
+    if (k === 7) { // nose
+      const v = rand();
+      return [(rand() - 0.5) * 0.2 * v, 0.88 + v * 0.1, 1.27, p.accent, 0.8];
+    }
+    if (k < 10) { // whiskers
+      const n = Math.floor(rand() * 3) - 1, t = rand();
+      return [side * (0.34 + t * 0.95), 0.84 + n * 0.07 + n * t * 0.2 - t * t * 0.1, 1.12 - t * 0.35, p.text, 0.75];
+    }
+    if (k < 17) { // ears: cones, with a warm inner side
+      const t = 1 - Math.sqrt(rand()), a = rand() * Math.PI, r = 0.4 * (1 - t);
+      const inner = Math.abs(a - Math.PI / 2) < 0.75 && t < 0.7;
+      return [side * (0.6 + t * 0.2) + Math.cos(a) * r, 1.6 + t * 0.95, 0.35 + Math.sin(a) * r * 0.45, inner ? p.accent : p.cool, inner ? 0.6 : 0.95];
+    }
+    if (k < 28) {
+      const t = rand(), a = rand() * Math.PI * 2, c = onTail(t), r = 0.17 - t * 0.03;
+      const n: Vec = [Math.cos(a), Math.sin(a) * 0.7, Math.abs(Math.sin(a))];
+      return [c[0] + n[0] * r, c[1] + n[1] * r, c[2] + n[2] * r, t > 0.86 ? p.text : p.cool, light(n) * (Math.sin(t * 46) > 0.45 ? 0.62 : 1)];
+    }
+    for (;;) {
+      let w = rand() * total, b = 0;
+      while (b < CAT.length - 1 && (w -= weights[b]) > 0) b++;
+      const { at, r, part } = CAT[b];
+      const u = rand() * 2 - 1, a = rand() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+      const n: Vec = [s * Math.cos(a), u, s * Math.sin(a)];
+      if (n[2] < -0.3) continue;
+      const q: Vec = [at[0] + n[0] * r[0], at[1] + n[1] * r[1], at[2] + n[2] * r[2]];
+      if (CAT.some((o, j) => j !== b && ((q[0] - o.at[0]) / o.r[0]) ** 2 + ((q[1] - o.at[1]) / o.r[1]) ** 2 + ((q[2] - o.at[2]) / o.r[2]) ** 2 < 0.96)) continue;
+      if (part === "head" && Math.hypot((Math.abs(q[0]) - 0.4) / 0.24, (q[1] - 1.2) / 0.23) < 1 && n[2] > 0) continue; // room for the eyes
+      const forehead = part === "head" && q[1] > 1.45 && Math.abs(q[0]) < 0.42 && Math.sin(q[0] * 24 + 1.57) > 0.35;
+      const flank = part === "body" && Math.abs(q[0]) > 0.62 && Math.sin(q[1] * 9 + Math.abs(q[0]) * 3) > 0.55;
+      return [...q, part === "bib" ? p.text : p.cool, light(n) * (forehead || flank ? 0.6 : 1)];
+    }
   });
 }
 

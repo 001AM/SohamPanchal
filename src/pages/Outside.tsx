@@ -19,7 +19,7 @@ export default function Outside() {
   return (
     <div className="page outside">
       <header className="vista">
-        <img src="/images/trip_061.jpg" alt="Snow peak from the Triund plateau" />
+        <img src="/images/trip_012.jpg" alt="Dhauladhar peaks at dusk" />
         <div className="wrap">
           <h1>The world makes more sense on foot.</h1>
           <p className="lede">Mountain trails, city walks, food, and the places that interrupt routine.</p>
@@ -28,7 +28,7 @@ export default function Outside() {
 
       <div className="wrap">
         <section className="trek">
-          <img src={thumb("trip_012.jpg")} alt="The Dhauladhar mountains near the Triund trail" loading="lazy" />
+          <img src={thumb("trip_013.jpg")} alt="Mountains above Naddi" loading="lazy" />
           <div>
             <h2>Triund</h2>
             <p>A steady climb above Dharamshala that opens into a wide view of the Dhauladhar range. The trail stays with me for the shift in scale, from forest paths to mountains filling the horizon.</p>
