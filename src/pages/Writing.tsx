@@ -1,8 +1,6 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { formatDate, posts, type Kind } from "../lib/content";
-
-const ArticleMap = lazy(() => import("../three/ArticleMap"));
 
 const FILTERS: [Kind | "all", string][] = [["all", "All"], ["article", "Articles"], ["journal", "Journal"], ["research", "Research"], ["review", "Reviews"]];
 const of = (kind: Kind | "all") => (kind === "all" ? posts : posts.filter((p) => p.kind === kind));
@@ -16,12 +14,8 @@ export default function Writing() {
     <div className="page">
       <div className="wrap">
         <h1>Everything I've written.</h1>
-        <p className="lede">AI, markets, Python and a lot of Django. Each dot is an article, and similar ones sit close together.</p>
+        <p className="lede">Markets, data, AI and Python.</p>
       </div>
-
-      <Suspense fallback={<div className="map" />}>
-        <ArticleMap />
-      </Suspense>
 
       <div className="wrap">
         <div className="filters" role="group" aria-label="Filter by kind">

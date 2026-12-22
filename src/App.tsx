@@ -4,13 +4,12 @@ import Home from "./pages/Home";
 import Writing from "./pages/Writing";
 import Post from "./pages/Post";
 import About from "./pages/About";
-import Now from "./pages/Now";
 import Outside from "./pages/Outside";
 import Work from "./pages/Work";
 
-const NAV = [["/about", "About"], ["/work", "Work"], ["/writing", "Writing"], ["/outside", "Outside"], ["/now", "Now"]];
+const NAV = [["/work", "Work"], ["/writing", "Writing"], ["/about", "About"]];
 const MOVED: Record<string, string> = {
-  "/projects": "/work", "/builds": "/work", "/systems": "/work", "/contact": "/#contact",
+  "/now": "/about", "/projects": "/work", "/builds": "/work", "/systems": "/work", "/contact": "/#contact",
   "/photography": "/outside", "/explore": "/outside", "/off-duty": "/outside",
 };
 
@@ -37,6 +36,7 @@ function Frame() {
         <Link to="/" className="brand">Soham Panchal</Link>
         <nav aria-label="Main">
           {NAV.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
+          <Link to="/#contact">Contact</Link>
         </nav>
         <button type="button" className="theme" onClick={toggle}>{theme === "dark" ? "Light" : "Dark"}</button>
       </header>
@@ -48,7 +48,6 @@ function Frame() {
           <Route path="/writing/:slug" element={<Post />} />
           <Route path="/about" element={<About />} />
           <Route path="/outside" element={<Outside />} />
-          <Route path="/now" element={<Now />} />
           {Object.entries(MOVED).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
           <Route path="*" element={<div className="wrap page"><h1>Nothing at this address</h1><p><Link to="/">Go home</Link></p></div>} />
         </Routes>
@@ -56,6 +55,7 @@ function Frame() {
       <footer className="foot">
         <p>Soham Panchal, Mumbai</p>
         <ul>
+          <li><Link to="/outside">Photographs</Link></li>
           {[["X", "https://x.com/Soham0001AM"], ["GitHub", "https://github.com/001AM"], ["Medium", "https://medium.com/@sohampanchal1469"],
             ["LinkedIn", "https://www.linkedin.com/in/soham-panchal-430956255/"], ["LeetCode", "https://leetcode.com/u/001AM/"],
             ["Chess.com", "https://www.chess.com/member/soham0410"], ["Substack", "https://substack.com/@soham04"], ["Dev.to", "https://dev.to/001am"]].map(([label, url]) => (

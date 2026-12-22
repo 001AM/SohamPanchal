@@ -16,12 +16,11 @@ const { Page } = await vite.ssrLoadModule("/src/App.tsx");
 const { posts } = await vite.ssrLoadModule("/src/lib/content.ts");
 
 const pages = [
-  { route: "/", title: "Soham Panchal | Engineer, writer, explorer from Mumbai", description: "I'm Soham, an engineer from Mumbai. I build AI tools and trading systems to find out how they work, and write about what I learn." },
-  { route: "/about", title: "About | Soham Panchal", description: "An engineer from Mumbai who builds small versions of systems to understand them. Also: treks, photographs, chess and Formula 1." },
-  { route: "/work", title: "Work | Soham Panchal", description: "What I've built and why: a trading simulator you can play with, an LLM monitor, a backtester and more." },
-  { route: "/writing", title: "Writing | Soham Panchal", description: "Everything I've written about AI, markets, Python and a lot of Django." },
+  { route: "/", title: "Soham Panchal | Software Engineer, Markets and Risk Technology", description: "Soham Panchal is a software engineer in Mumbai building trading risk controls, backtesting platforms and market data pipelines in Python and C++." },
+  { route: "/about", title: "About | Soham Panchal", description: "Software engineer in markets and risk technology: Python, C++, SQL, backtesting and trading risk controls." },
+  { route: "/work", title: "Work | Soham Panchal", description: "Risk management, backtesting, market data and execution systems, plus experience at Ekalon Solutions, Qode Advisors and Altiss." },
+  { route: "/writing", title: "Writing | Soham Panchal", description: "Articles by Soham Panchal on markets, data, AI and Python." },
   { route: "/outside", title: "Outside | Soham Panchal", description: "Two treks, five corners of Mumbai, and the photographs I took on the way." },
-  { route: "/now", title: "Now | Soham Panchal", description: "What I'm building, writing and practising at the moment." },
   ...posts.map((p) => ({
     route: `/writing/${p.slug}`, title: p.title, description: p.excerpt || `An article by Soham Panchal: ${p.title}`,
     article: true, date: p.date, canonical: p.url, image: p.html.match(/<img[^>]+src="(https:[^"]+)"/)?.[1],
@@ -57,4 +56,4 @@ fs.writeFileSync(path.join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="
 fs.appendFileSync(path.join(dist, "robots.txt"), `\nSitemap: ${site}/sitemap.xml\n`);
 
 // llms.txt: plain-text index for LLM agents (llmstxt.org format)
-fs.writeFileSync(path.join(dist, "llms.txt"), `# Soham Panchal\n\n> Engineer from Mumbai who builds AI and trading systems, writes, photographs and treks\n\n## Pages\n\n${pages.map((p) => `- [${p.title}](${site}${p.route}): ${p.description}`).join("\n")}\n`);
+fs.writeFileSync(path.join(dist, "llms.txt"), `# Soham Panchal\n\n> Software engineer in Mumbai building trading risk controls, backtesting platforms and market data pipelines in Python and C++\n\n## Pages\n\n${pages.map((p) => `- [${p.title}](${site}${p.route}): ${p.description}`).join("\n")}\n`);

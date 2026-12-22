@@ -1,7 +1,5 @@
 import { expect, test } from "vitest";
-import { best, createBook, market, step } from "./book";
-import * as shapes from "./shapes";
-import { layout, similarity, vectors } from "./project";
+import { best, createBook, market, step, withinLimit } from "./book";
 // @ts-expect-error plain node script
 import { clean } from "../../scripts/fetch.mjs";
 
@@ -25,24 +23,15 @@ test("book never crosses or empties under load", () => {
   }
 });
 
-test("similar articles are closer than unrelated ones", () => {
-  const v = vectors(["django celery redis tasks", "django cron tasks scheduling", "docker deployment containers"]);
-  expect(similarity(v[0], v[1])).toBeGreaterThan(similarity(v[0], v[2]));
-  expect(layout(v).flat().every(Number.isFinite)).toBe(true);
-});
-
 test("sanitiser strips scripts, handlers and non-https urls", () => {
   const out = clean('<p onclick="x()">a</p><script>bad()</script><a href="javascript:alert(1)">b</a><img src="https://x.io/i.png" onerror="y()"><svg/onload=z()>');
   expect(out).not.toMatch(/onclick|script|javascript:|onerror|onload|svg/);
   expect(out).toContain('src="https://x.io/i.png"');
 });
 
-test("every shape has the same finite, on-screen points", () => {
-  const p: shapes.Palette = { accent: [1, 0, 0], cool: [0, 0, 1], text: [1, 1, 1] };
-  const all = [shapes.blackHole, shapes.network, shapes.orderBook, shapes.openBook, shapes.mountains, shapes.king, shapes.seaLink].map((f) => f(p));
-  for (const { pos, col } of all) {
-    expect(pos.length).toBe(shapes.COUNT * 3);
-    expect(pos.every((v) => Math.abs(v) < 5)).toBe(true);
-    expect(col.every(Number.isFinite)).toBe(true);
-  }
+test("risk limit blocks orders that would breach it, in either direction", () => {
+  expect(withinLimit(1000, "buy", 500)).toBe(true);
+  expect(withinLimit(1500, "buy", 500)).toBe(false);
+  expect(withinLimit(-1500, "sell", 500)).toBe(false);
+  expect(withinLimit(1500, "sell", 500)).toBe(true);
 });

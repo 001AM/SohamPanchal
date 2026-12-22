@@ -1,6 +1,6 @@
 # Soham Panchal
 
-Personal site built with Vite, React and three.js: about, work, writing, outside and now, prerendered to static HTML.
+Personal site built with Vite and React: home, work, writing, about and outside, prerendered to static HTML.
 
 ## Run
 

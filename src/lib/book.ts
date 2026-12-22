@@ -1,4 +1,4 @@
-// Toy limit order book in integer ticks. A simulation for the hero, not market data.
+// Toy limit order book in integer ticks. A simulation for the price ladder, not market data.
 export type Side = "buy" | "sell";
 export type Book = { bids: Map<number, number>; asks: Map<number, number> };
 
@@ -57,3 +57,8 @@ export function step(book: Book, rand = Math.random) {
     }
   }
 }
+
+/** Pre-trade check: may this order be sent without breaching the position limit either way? */
+export const LIMIT = 1500;
+export const withinLimit = (position: number, side: Side, qty: number) =>
+  Math.abs(position + (side === "buy" ? qty : -qty)) <= LIMIT;

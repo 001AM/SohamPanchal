@@ -1,16 +1,21 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { formatDate, posts, stats } from "../lib/content";
-import { COUNT } from "../lib/shapes";
-import { PHOTOS, thumb } from "../data/photos";
+import { AgentDemo, Ladder } from "../components";
+import { experience, projects } from "../data/projects";
+import { formatDate, posts } from "../lib/content";
 
-const Morph = lazy(() => import("../three/Morph"));
 const EMAIL = "sohampanchal1469@gmail.com";
+const FACTS = [
+  ["20 years", "of Indian market data behind the backtesting platform I built"],
+  ["70% less", "manual analysis, after I automated the data pipelines"],
+  ["10+ projects", "in production for financial and telecom clients in 3 countries"],
+];
 
-const row = (files: string[]) => files.map((f) => PHOTOS.find(([file]) => file === f)!);
-const ROWS = [
-  row(["trip_012.jpg", "mumbai_257.jpg", "trip_101.jpg", "mumbai_183.jpg", "trip_066.jpg", "mumbai_174.jpg", "trip_061.jpg", "mumbai_100.jpg"]),
-  row(["mumbai_132.jpg", "trip_013.jpg", "IMG_20260927_190251042.jpg", "mumbai_169.jpg", "mumbai_046.jpg", "trip_060.jpg", "mumbai_195.jpg", "trip_011.jpg"]),
+const SKILLS = [
+  ["Languages", "Python, C++, SQL, TypeScript"],
+  ["Markets", "Risk controls, backtesting, portfolio analytics"],
+  ["AI", "Agents, tool calling, guardrails, LLM tracing"],
+  ["Production", "FastAPI, PostgreSQL, Redis, AWS, Docker"],
 ];
 
 function CopyEmail() {
@@ -20,52 +25,74 @@ function CopyEmail() {
 }
 
 export default function Home() {
-  useEffect(() => { document.title = "Soham Panchal | Engineer, writer, explorer from Mumbai"; }, []);
+  useEffect(() => { document.title = "Soham Panchal | Software Engineer, Markets and Risk Technology"; }, []);
 
   return (
-    <div className="story">
-      <Suspense fallback={null}><Morph /></Suspense>
-
-      <section data-shape className="scene hero">
+    <div className="wrap">
+      <section className="hero">
         <div>
-          <h1>
-            I build things to find out{" "}
-            <span className="swash">how they work.
-              <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13C60 4 128 3 178 8s84 7 119-3" /></svg>
-            </span>
-          </h1>
-          <p className="lede">I'm Soham, an engineer from Mumbai. Mostly that means AI tools and trading systems. Away from the laptop it means treks, photographs and losing at chess.</p>
+          <h1>I build software for markets and risk.</h1>
+          <p className="lede">I'm Soham, a software engineer in Mumbai. I build trading risk controls, backtesting platforms and market data pipelines in Python, C++ and SQL, and AI agents that act only within guardrails.</p>
           <div className="actions">
-            <Link className="btn" to="/about">More about me</Link>
-            <Link className="btn quiet" to="/writing">Read my articles</Link>
+            <Link className="btn" to="/work">See my work</Link>
+            <Link className="btn quiet" to="/#contact">Get in touch</Link>
           </div>
-          <p className="hint">Keep scrolling. These {COUNT.toLocaleString("en")} points rearrange into everything below. Click to scatter them.</p>
+        </div>
+        <Ladder />
+      </section>
+
+      <dl className="skills">
+        {SKILLS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}
+      </dl>
+
+      <ul className="facts">
+        {FACTS.map(([n, d]) => <li key={n}><b>{n}</b> {d}</li>)}
+      </ul>
+
+      <section className="split" id="ai">
+        <div>
+          <h2>AI that asks before it acts.</h2>
+          <p>I architected an AI agent platform for a Saudi Arabian telecom client, with tool execution, guardrails and human-in-the-loop approvals.</p>
+          <p>I also built one dashboard over Anthropic, OpenAI, Gemini and Mistral that traces every call with Langfuse: prompts, latency, tokens and cost.</p>
+        </div>
+        <AgentDemo />
+      </section>
+
+      <section className="split">
+        <h2>Experience</h2>
+        <div>
+          {experience.map((e) => (
+            <article className="row" key={e.company}>
+              <h3>{e.role}</h3>
+              <p className="meta">{e.company}. {e.dates}.</p>
+              <p>{e.points[0]}</p>
+            </article>
+          ))}
+          <p className="more"><Link to="/work#experience">Full experience</Link></p>
         </div>
       </section>
 
-      <section data-shape className="scene">
+      <section className="split">
+        <h2>Projects</h2>
         <div>
-          <h2>An AI bill should never be a surprise.</h2>
-          <p>One bad retry loop can burn a month's budget overnight. I'm building a monitor for that: what each call cost, how long it took and why it failed, whichever model it went to.</p>
-          <p>It isn't finished. The code is public anyway.</p>
-          <p className="more"><Link to="/work">See the project</Link><Link to="/writing/multi-provider-llm-routing">How I pick between models</Link></p>
+          <div className="grid">
+          {projects.slice(0, 4).map((p) => (
+            <article className="row" key={p.title}>
+              <h3>{p.title}</h3>
+              <p>{p.summary}</p>
+              <p className="meta">{p.stack.join(", ")}</p>
+            </article>
+          ))}
+          </div>
+          <p className="more"><Link to="/work">All {projects.length} projects</Link></p>
         </div>
       </section>
 
-      <section data-shape className="scene">
+      <section className="split">
+        <h2>Writing</h2>
         <div>
-          <h2>I wrote a tiny exchange to understand real ones.</h2>
-          <p>This shape is an order book: buyers on the left, sellers on the right, trades where they meet. Mine is a matching engine in C++, with a Python backtester that can't peek at tomorrow's prices.</p>
-          <p>It runs on my laptop against simulated orders. It has never touched real money.</p>
-          <p className="more"><Link to="/work#order-book">Place an order</Link><Link to="/writing/backtesting-avoiding-look-ahead-bias">How backtests fool you</Link></p>
-        </div>
-      </section>
-
-      <section data-shape className="scene">
-        <div>
-          <h2>If I can't explain it, I don't understand it yet.</h2>
           <ul className="list">
-            {posts.slice(0, 5).map((p) => (
+            {posts.slice(0, 4).map((p) => (
               <li key={p.slug}><Link to={`/writing/${p.slug}`}>{p.title}</Link><time dateTime={p.date}>{formatDate(p.date)}</time></li>
             ))}
           </ul>
@@ -73,44 +100,15 @@ export default function Home() {
         </div>
       </section>
 
-      <section data-shape className="scene">
+      <section className="split" id="contact">
+        <h2>Building trading or risk systems? Let's talk.</h2>
         <div>
-          <h2>Two places I keep going back to in my head.</h2>
-          <p>Triund is a steady climb above Dharamshala. You walk through forest, and then the Dhauladhar range fills the whole horizon.</p>
-          <p>Bhandardara is slower. Waterfalls, quiet roads, hills that turn green in the monsoon, and no summit you have to reach.</p>
-          <p className="more"><Link to="/outside">Places and photographs</Link></p>
-        </div>
-      </section>
-
-      <div className="reel" role="region" aria-label="Photographs from the mountains and Mumbai">
-        {ROWS.map((photos, r) => (
-          <div className="reel-row" key={r}>
-            {[...photos, ...photos].map(([file, alt], i) => (
-              <Link to="/outside#photographs" key={i} tabIndex={-1} aria-hidden={i >= photos.length || undefined}>
-                <img src={thumb(file)} alt={i < photos.length ? alt : ""} loading="lazy" decoding="async" />
-              </Link>
-            ))}
-          </div>
-        ))}
-      </div>
-
-      <section data-shape className="scene">
-        <div>
-          <h2>{stats.chess ? `My chess rating is ${stats.chess.rapid}.` : "I am not good at chess."}</h2>
-          <p>That is not a boast. I play because it makes me slow down, calculate, and live with the move I made.</p>
-          <p>Formula 1 is the sport I actually follow, and Ferrari's history is the part I like most. I'd like to care about football too. So far nobody has given me a good reason.</p>
-          <p className="more"><a href="https://www.chess.com/member/soham0410" target="_blank" rel="noopener noreferrer">Beat me on Chess.com</a><Link to="/about">The sev puri story</Link></p>
-        </div>
-      </section>
-
-      <section data-shape className="scene" id="contact">
-        <div>
-          <h2>Got a hard problem? Email me.</h2>
-          <p>I also accept arguments about markets or Formula 1, and tips on where to eat near a trek.</p>
+          <p>I want to build software at a quant fund, a bank or a financial firm.</p>
           <p className="email"><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
           <div className="actions">
             <CopyEmail />
-            <a className="btn quiet" href="https://x.com/Soham0001AM" target="_blank" rel="noopener noreferrer">@Soham0001AM on X</a>
+            <a className="btn quiet" href="https://www.linkedin.com/in/soham-panchal-430956255/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a className="btn quiet" href="https://github.com/001AM" target="_blank" rel="noopener noreferrer">GitHub</a>
           </div>
         </div>
       </section>
