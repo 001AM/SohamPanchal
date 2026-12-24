@@ -1,11 +1,16 @@
 import { useEffect } from "react";
 import { Link } from "react-router";
+import { Arrow, PageHead, Peaks, Photo, SkillCard, Words } from "../ui";
 
 const PRINCIPLES = [
   ["Own it end to end", "Requirements, architecture, deployment and production support. I stay with a system after it ships."],
   ["Correct data first", "A result is only as good as its inputs, so pipelines validate market data before anything uses it."],
   ["Controls are part of the design", "In trading, limits, monitoring and approvals belong in the system from the first day."],
   ["Speak the desk's language", "I work directly with quantitative strategists and turn analytical requirements into software."],
+];
+const STORY = [
+  "I have built a risk management system for a SEBI-regulated firm and a backtesting platform for a quantitative PMS, and delivered 10+ production projects for financial and telecom clients in India, Saudi Arabia and Australia.",
+  "I hold a BE in Computer Engineering from the University of Mumbai (2021 to 2025). Outside work I trek, take photographs, play chess and follow Formula 1.",
 ];
 const SKILLS = [
   ["Languages", "Python, C++, SQL, TypeScript, JavaScript"],
@@ -19,28 +24,41 @@ const SKILLS = [
 export default function About() {
   useEffect(() => { document.title = "About | Soham Panchal"; }, []);
   return (
-    <div className="wrap page">
-      <div className="intro">
-        <div>
-          <h1>Hi, I'm Soham.</h1>
-          <p className="lede">I'm a software engineer in Mumbai, specialising in markets and risk technology.</p>
-          <p>I have built a risk management system for a SEBI-regulated firm and a backtesting platform for a quantitative PMS, and delivered 10+ production projects for financial and telecom clients in India, Saudi Arabia and Australia.</p>
-          <p>I hold a BE in Computer Engineering from the University of Mumbai (2021 to 2025). Outside work I trek, take photographs, play chess and follow Formula 1.</p>
+    <>
+      <PageHead
+        label="About"
+        title="Hi, I'm Soham."
+        lede="I'm a software engineer in Mumbai, specialising in markets and risk technology."
+        photos={["trip_003.jpg", "trip_101.jpg", "soham.jpeg", "trip_066.jpg", "mumbai_021.jpg"]}
+      >
+        <Link className="btn" to="/#contact">Get in touch</Link>
+      </PageHead>
+
+      <section className="band tint">
+        <div className="wrap story">
+          <div data-reveal><Photo file="trip_061.jpg" /></div>
+          <div>{STORY.map((t) => <p key={t}><Words>{t}</Words></p>)}</div>
         </div>
-        <img src="/images/soham.jpeg" alt="Soham, smiling, leaning against a rough concrete wall" width="1350" height="1800" />
-      </div>
-
-      <section className="split">
-        <h2>What I work with</h2>
-        <dl>{SKILLS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
       </section>
 
-      <section className="split">
-        <h2>How I work</h2>
-        <dl>{PRINCIPLES.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      <section className="band">
+        <div className="wrap">
+          <h2 className="statement centre" data-reveal>What I work with</h2>
+          <div className="banks banks-three">
+            {SKILLS.map(([t, d]) => (
+              <SkillCard key={t} title={t} skills={d} />
+            ))}
+          </div>
+        </div>
       </section>
 
-      <p className="more"><Link to="/work">See the work</Link><Link to="/outside">Treks and photographs</Link></p>
-    </div>
+      <section className="band">
+        <div className="wrap">
+          <h2 className="statement centre"><Words>How I work</Words></h2>
+          <Peaks items={PRINCIPLES} />
+          <p className="centre-go pairs"><Link className="btn" to="/work">See the work<Arrow /></Link><Link className="btn quiet" to="/outside">Treks and photographs</Link></p>
+        </div>
+      </section>
+    </>
   );
 }

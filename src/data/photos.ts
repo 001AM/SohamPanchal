@@ -41,3 +41,14 @@ export const PHOTOS: [file: string, alt: string][] = [
   ["soham.jpeg", "Portrait of Soham"],
 ];
 export const thumb = (file: string) => `/images/thumb/${file}`;
+
+/** A picture made for each project and skill, all from one set. */
+const art = (name: string) => `/images/art/${name}.webp`;
+export const PROJECT_ART: Record<string, string> = {
+  "Quant execution lab": art("quant"), StratLab: art("strat"), "Stock backtesting engine": art("backtest"),
+  "Broker data pipeline": art("pipeline"), "LLM observability dashboard": art("trace"), "WhatsApp CRM and engagement platform": art("chat"),
+};
+export const SKILL_ART: Record<string, string> = {
+  Languages: art("languages"), Markets: art("markets"), Finance: art("markets"), AI: art("ai"), "AI engineering": art("ai"),
+  Production: art("production"), Infrastructure: art("production"), Backend: art("backend"), Data: art("data"),
+};

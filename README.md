@@ -2,13 +2,27 @@
 
 Personal site built with Vite and React: home, work, writing, about and outside, prerendered to static HTML.
 
-## Run
+## View
+
+Double-click `Start website.bat` (or run `node serve.mjs`), then open http://localhost:3000.
+
+## Edit
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
 npm run build    # fetch, typecheck, bundle, prerender into dist/
 ```
+
+## Design
+
+- `src/styles.css`: palette, type scale, side margin (`--gutter`) and light and dark themes, all as variables at the top.
+- `src/motion.ts`: scroll reveal, parallax and progress.
+- `src/footer.tsx`: profile links and the trekker game.
+- `src/cards.tsx`: project cards and writing cards, shared by the landing page and the inner pages.
+- `src/ui.tsx`: skill cards, the hundred-tile facts, one-at-a-time passages, the ridge on the About page, photo frames and lit-up headings.
+- `public/images/art/`: the pictures on the skill cards and projects.
+- `public/images/soham-cutout.webp`: the hero cutout, made from `soham.jpeg`.
 
 ## Publish
 

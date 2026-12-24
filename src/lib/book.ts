@@ -42,11 +42,16 @@ export function step(book: Book, rand = Math.random) {
     const offset = Math.floor(rand() * rand() * DEPTH);
     // a new order may improve the touch by one tick, but never crosses the spread
     const price = side === "bids" ? Math.min(bid + 1, ask - 1) - offset : Math.max(ask - 1, bid + 1) + offset;
-    const size = (book[side].get(price) ?? 0) + Math.round(rand() * 90 - 20);
+    const size = (book[side].get(price) ?? 0) + Math.round(rand() * 110 - 45);
     if (size > 0) book[side].set(price, Math.min(size, 480));
     else if (book[side].size > 1) book[side].delete(price);
   }
-  if (rand() < 0.25) market(book, rand() < 0.5 ? "buy" : "sell", Math.round(rand() * 120) + 10);
+  if (rand() < 0.5) market(book, rand() < 0.5 ? "buy" : "sell", Math.round(rand() * 420) + 40);
+  // a wide gap closes from one side or the other, which is what moves the price
+  for (let { bid, ask } = best(book); ask - bid > 2; { bid, ask } = best(book)) {
+    if (rand() < 0.5) book.bids.set(bid + 1, Math.round(60 + rand() * 200));
+    else book.asks.set(ask - 1, Math.round(60 + rand() * 200));
+  }
   for (const side of ["bids", "asks"] as const) {
     const sorted = [...book[side].keys()].sort((a, z) => (side === "bids" ? z - a : a - z));
     sorted.slice(DEPTH).forEach((p) => book[side].delete(p));

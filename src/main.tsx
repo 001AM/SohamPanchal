@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import "@fontsource-variable/inter/opsz.css";
 import "./styles.css";
 
 // a tab left open across a deploy asks for chunks that no longer exist: load the new version
